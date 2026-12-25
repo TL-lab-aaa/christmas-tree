@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#06030b">
+<title>🎄 有一份圣诞礼物送给你</title>
+<meta name="description" content="轻触屏幕，打开一棵只属于你的 3D 星光圣诞树">
+<meta property="og:title" content="🎄 有一份圣诞礼物送给你">
+<meta property="og:description" content="轻触屏幕，打开一棵只属于你的 3D 星光圣诞树">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<style>
+:root{--a:#ff6ec7;--b:#b98cff}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#06030b;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{position:fixed;left:0;top:0;right:0;bottom:0}
+#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(18,8,28,.4);border:1px solid rgba(255,255,255,.09);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+.caret{display:inline-block;width:6px;height:1.15em;vertical-align:-2px;background:var(--a);margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+#bar{position:absolute;right:12px;right:calc(12px + env(safe-area-inset-right));top:12px;top:calc(12px + env(safe-area-inset-top));display:flex;padding:3px;border-radius:999px}
+#bar button{position:relative;width:34px;height:34px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
+#bar button:active{background:rgba(255,255,255,.14)}
+#bar svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+#bMusic .x{display:none} #bMusic.off .x{display:inline} #bMusic.off svg{opacity:.5}
+#bMusic.on::after{content:"";position:absolute;left:3px;top:3px;right:3px;bottom:3px;border-radius:50%;border:1px solid var(--a);animation:ring 2s ease-out infinite}
+@keyframes ring{from{transform:scale(.8);opacity:.8}to{transform:scale(1.3);opacity:0}}
+
+
+#card{position:absolute;left:0;right:0;bottom:7%;bottom:calc(7% + env(safe-area-inset-bottom));padding:0 26px;text-align:center;pointer-events:none;opacity:0;transform:translateY(24px);transition:opacity 1.6s,transform 1.6s cubic-bezier(.2,.8,.2,1)}
+#card.show{opacity:1;transform:none}
+#card h1{font-family:"Snell Roundhand","Segoe Script","Lucida Handwriting","Brush Script MT","Apple Chancery",cursive;font-weight:700;font-size:44px;font-size:min(44px,12vw);white-space:nowrap;line-height:1.15;letter-spacing:.01em;background:linear-gradient(100deg,var(--a) 0%,#fff 25%,var(--b) 50%,#fff 75%,var(--a) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 7s linear infinite;filter:drop-shadow(0 0 14px rgba(255,255,255,.25))}
+@keyframes shine{to{background-position:-200% center}}
+#msg{margin-top:10px;min-height:5.7em;font-size:14px;line-height:1.9;letter-spacing:.06em;color:rgba(255,255,255,.86);white-space:pre-line;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#msg .caret{height:1em;width:2px}
+#hint{position:absolute;left:0;right:0;bottom:10px;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.42);pointer-events:none;opacity:0;transition:opacity 1.5s}
+#hint.show{opacity:1}
+
+/* ---- 兼容模式：微信文件预览等禁用 JS / WebGL 的环境，显示纯 CSS 动画版圣诞树 ---- */
+#bar{display:none}.js #bar{display:flex}
+#fb{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 58%,rgba(120,20,90,.55),rgba(0,0,0,0) 70%),radial-gradient(1.5px 1.5px at 12% 18%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 28% 8%,#fff,rgba(0,0,0,0)),radial-gradient(1.5px 1.5px at 72% 12%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 86% 26%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 8% 44%,#fff,rgba(0,0,0,0)),radial-gradient(1.5px 1.5px at 92% 52%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 60% 4%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 40% 22%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 18% 70%,#fff,rgba(0,0,0,0)),radial-gradient(1px 1px at 82% 76%,#fff,rgba(0,0,0,0)),linear-gradient(#05020a,#14051a 60%,#0a0310)}
+.js #fb{visibility:hidden}.js.nogl #fb{visibility:visible}.gl #fb{display:none}
+#fb svg{position:absolute;left:0;top:3%;width:100%;height:62%}
+#fb .b{opacity:0;animation:fbGrow 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fbGrow{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#fb .tw1{animation:tw 2.4s ease-in-out infinite}#fb .tw2{animation:tw 3.1s ease-in-out .8s infinite}#fb .tw3{animation:tw 1.9s ease-in-out .4s infinite}
+@keyframes tw{50%{opacity:.4}}
+#fb .ring{opacity:0;animation:fade 1.5s .2s forwards,tw 3s 2s ease-in-out infinite}
+#fb .orn{opacity:0;animation:fade 1s 2.2s forwards}
+#fb .orn circle{animation:tw 1.6s ease-in-out infinite}
+@keyframes fade{to{opacity:1}}
+#fb .rib{fill:none;stroke:#ffe3f4;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-in-out 2.4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#fb .glint{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:.03 .97;stroke-dashoffset:1;opacity:0;animation:glint 3.2s linear 5.2s infinite}
+@keyframes glint{0%{opacity:1;stroke-dashoffset:1}100%{opacity:1;stroke-dashoffset:0}}
+#fb .heart{fill:#ff6ab4;opacity:0;transform-box:fill-box;transform-origin:center;animation:hIn 1.2s cubic-bezier(.2,.8,.2,1) 4.6s forwards,beat 1.6s ease-in-out 5.8s infinite}
+@keyframes hIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}60%{transform:scale(1)}}
+#fb .snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.7;box-shadow:0 0 6px #fff;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,-10px)}50%{transform:translate(18px,50vh)}to{transform:translate(-6px,105vh)}}
+html:not(.gl) #card{animation:fbCard 1.8s ease 5.2s forwards}
+@keyframes fbCard{to{opacity:1;transform:none}}
+html:not(.gl) #msg .caret,html:not(.gl) #hint{display:none}
+
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<!--FB--><div id="fb"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<defs>
+<radialGradient id="da"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff5cb5"/><stop offset="1" stop-color="#ff5cb5" stop-opacity="0"/></radialGradient>
+<radialGradient id="db"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b061ff"/><stop offset="1" stop-color="#b061ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="dc"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff8fd6"/><stop offset="1" stop-color="#ff8fd6" stop-opacity="0"/></radialGradient>
+<radialGradient id="base"><stop offset="0" stop-color="#ff4dad" stop-opacity=".45"/><stop offset="1" stop-color="#ff4dad" stop-opacity="0"/></radialGradient>
+<filter id="gw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="200.0" cy="482.0" rx="200" ry="44" fill="url(#base)"/>
+<g class="ring"><circle cx="193.4" cy="490.7" r="1.7" fill="url(#db)"/><circle cx="210.9" cy="492.8" r="1.8" fill="url(#db)"/><circle cx="296.7" cy="471.6" r="2.5" fill="url(#db)"/><circle cx="241.1" cy="496.6" r="2.7" fill="url(#db)"/><circle cx="91.7" cy="499.6" r="2.7" fill="url(#db)"/><circle cx="263.3" cy="475.1" r="2.2" fill="url(#db)"/><circle cx="266.1" cy="466.1" r="2.9" fill="url(#db)"/><circle cx="198.7" cy="474.6" r="2.0" fill="url(#db)"/><circle cx="269.1" cy="494.7" r="2.0" fill="url(#db)"/><circle cx="15.5" cy="476.0" r="1.8" fill="url(#db)"/><circle cx="236.5" cy="501.4" r="1.6" fill="url(#db)"/><circle cx="164.7" cy="493.0" r="1.7" fill="url(#db)"/><circle cx="72.1" cy="460.9" r="2.0" fill="url(#db)"/><circle cx="58.3" cy="503.2" r="1.6" fill="url(#db)"/><circle cx="352.8" cy="472.8" r="1.9" fill="url(#db)"/><circle cx="343.0" cy="472.9" r="2.0" fill="url(#db)"/><circle cx="319.8" cy="466.0" r="3.1" fill="url(#db)"/><circle cx="106.0" cy="466.7" r="1.9" fill="url(#db)"/><circle cx="275.6" cy="470.1" r="2.7" fill="url(#db)"/><circle cx="266.4" cy="477.1" r="3.1" fill="url(#db)"/><circle cx="148.4" cy="478.5" r="2.8" fill="url(#db)"/><circle cx="243.8" cy="460.7" r="2.0" fill="url(#db)"/><circle cx="313.8" cy="503.1" r="2.6" fill="url(#db)"/><circle cx="167.7" cy="490.5" r="2.6" fill="url(#db)"/><circle cx="255.0" cy="481.4" r="2.9" fill="url(#db)"/><circle cx="295.2" cy="471.1" r="2.8" fill="url(#db)"/><circle cx="53.3" cy="461.7" r="2.1" fill="url(#db)"/><circle cx="74.3" cy="493.8" r="1.4" fill="url(#db)"/><circle cx="191.8" cy="489.2" r="2.3" fill="url(#db)"/><circle cx="49.8" cy="490.2" r="3.0" fill="url(#db)"/><circle cx="182.6" cy="463.7" r="2.3" fill="url(#db)"/><circle cx="180.2" cy="505.4" r="3.1" fill="url(#db)"/><circle cx="208.9" cy="499.9" r="2.7" fill="url(#db)"/><circle cx="253.5" cy="483.1" r="2.8" fill="url(#db)"/><circle cx="143.5" cy="484.6" r="3.2" fill="url(#db)"/><circle cx="145.4" cy="494.0" r="2.8" fill="url(#db)"/><circle cx="365.9" cy="484.2" r="2.9" fill="url(#db)"/><circle cx="240.8" cy="472.8" r="3.0" fill="url(#db)"/><circle cx="240.3" cy="506.4" r="2.2" fill="url(#db)"/><circle cx="267.6" cy="492.1" r="2.2" fill="url(#db)"/><circle cx="18.6" cy="477.8" r="2.5" fill="url(#db)"/><circle cx="286.0" cy="464.7" r="2.6" fill="url(#db)"/><circle cx="166.1" cy="455.2" r="2.8" fill="url(#db)"/><circle cx="305.3" cy="504.6" r="3.1" fill="url(#db)"/><circle cx="153.6" cy="510.6" r="2.6" fill="url(#db)"/><circle cx="249.1" cy="498.9" r="1.7" fill="url(#db)"/><circle cx="91.0" cy="489.2" r="1.8" fill="url(#db)"/><circle cx="320.6" cy="481.3" r="2.3" fill="url(#db)"/><circle cx="16.9" cy="472.5" r="1.5" fill="url(#db)"/><circle cx="135.0" cy="502.9" r="2.0" fill="url(#db)"/><circle cx="375.4" cy="490.8" r="3.1" fill="url(#db)"/><circle cx="173.7" cy="492.0" r="2.0" fill="url(#db)"/><circle cx="188.6" cy="470.2" r="2.9" fill="url(#db)"/><circle cx="293.6" cy="485.1" r="2.2" fill="url(#db)"/><circle cx="351.8" cy="483.8" r="2.8" fill="url(#db)"/><circle cx="76.8" cy="475.3" r="2.5" fill="url(#db)"/><circle cx="207.2" cy="492.9" r="2.9" fill="url(#db)"/><circle cx="297.6" cy="499.0" r="2.2" fill="url(#db)"/><circle cx="79.9" cy="476.5" r="2.6" fill="url(#db)"/><circle cx="389.4" cy="476.9" r="1.8" fill="url(#db)"/><circle cx="11.4" cy="486.1" r="2.4" fill="url(#db)"/><circle cx="172.9" cy="458.7" r="2.3" fill="url(#db)"/><circle cx="175.3" cy="498.6" r="1.4" fill="url(#db)"/><circle cx="247.5" cy="506.2" r="2.5" fill="url(#db)"/><circle cx="224.7" cy="473.2" r="2.8" fill="url(#db)"/><circle cx="136.6" cy="505.3" r="1.8" fill="url(#db)"/><circle cx="159.4" cy="494.1" r="1.7" fill="url(#db)"/><circle cx="204.6" cy="453.3" r="1.4" fill="url(#db)"/><circle cx="90.0" cy="494.7" r="1.5" fill="url(#db)"/><circle cx="145.7" cy="509.5" r="2.6" fill="url(#db)"/><circle cx="320.2" cy="463.7" r="1.9" fill="url(#db)"/><circle cx="319.6" cy="480.7" r="1.9" fill="url(#db)"/><circle cx="105.8" cy="489.1" r="2.4" fill="url(#db)"/><circle cx="303.9" cy="478.4" r="1.7" fill="url(#db)"/><circle cx="61.7" cy="486.1" r="2.6" fill="url(#db)"/><circle cx="137.0" cy="504.1" r="2.7" fill="url(#db)"/><circle cx="308.8" cy="478.7" r="3.1" fill="url(#db)"/><circle cx="129.6" cy="463.7" r="1.7" fill="url(#db)"/><circle cx="138.8" cy="480.5" r="1.8" fill="url(#db)"/><circle cx="169.9" cy="480.2" r="2.9" fill="url(#db)"/><circle cx="212.2" cy="496.6" r="1.9" fill="url(#db)"/><circle cx="9.2" cy="479.1" r="2.8" fill="url(#db)"/><circle cx="37.9" cy="484.1" r="1.4" fill="url(#db)"/><circle cx="246.7" cy="463.5" r="2.0" fill="url(#db)"/><circle cx="234.7" cy="485.5" r="2.8" fill="url(#db)"/><circle cx="255.1" cy="468.4" r="3.0" fill="url(#db)"/><circle cx="325.8" cy="472.0" r="1.6" fill="url(#db)"/><circle cx="303.8" cy="483.6" r="2.1" fill="url(#db)"/><circle cx="278.3" cy="494.1" r="1.5" fill="url(#db)"/><circle cx="126.8" cy="478.7" r="1.4" fill="url(#db)"/></g>
+<g class="b" style="animation-delay:0.40s"><g class="tw1"><circle cx="67.3" cy="473.9" r="3.5" fill="url(#da)"/><circle cx="148.0" cy="454.1" r="2.9" fill="url(#da)"/><circle cx="232.0" cy="432.6" r="4.7" fill="url(#da)"/><circle cx="305.2" cy="437.9" r="2.5" fill="url(#da)"/><circle cx="109.8" cy="433.9" r="3.3" fill="url(#da)"/><circle cx="144.8" cy="463.1" r="4.0" fill="url(#db)"/><circle cx="292.4" cy="467.8" r="3.5" fill="url(#da)"/><circle cx="243.6" cy="429.9" r="4.7" fill="url(#db)"/><circle cx="120.3" cy="448.7" r="3.5" fill="url(#db)"/><circle cx="142.6" cy="427.8" r="3.4" fill="url(#da)"/><circle cx="318.7" cy="465.8" r="4.5" fill="url(#da)"/><circle cx="133.8" cy="457.4" r="4.1" fill="url(#dc)"/><circle cx="142.6" cy="418.3" r="3.8" fill="url(#da)"/><circle cx="304.7" cy="469.1" r="2.9" fill="url(#db)"/><circle cx="160.8" cy="446.8" r="3.4" fill="url(#da)"/><circle cx="121.6" cy="426.4" r="4.4" fill="url(#da)"/><circle cx="140.1" cy="440.5" r="4.6" fill="url(#db)"/><circle cx="91.4" cy="466.1" r="4.4" fill="url(#dc)"/><circle cx="107.2" cy="469.3" r="3.2" fill="url(#da)"/><circle cx="167.7" cy="438.0" r="4.5" fill="url(#dc)"/><circle cx="204.9" cy="463.5" r="2.4" fill="url(#da)"/><circle cx="182.4" cy="443.6" r="4.5" fill="url(#da)"/><circle cx="131.7" cy="459.2" r="3.3" fill="url(#da)"/><circle cx="103.0" cy="433.8" r="2.3" fill="url(#da)"/><circle cx="176.3" cy="448.3" r="3.4" fill="url(#da)"/><circle cx="128.0" cy="451.6" r="3.7" fill="url(#da)"/><circle cx="223.0" cy="421.9" r="3.6" fill="url(#da)"/><circle cx="173.9" cy="463.6" r="4.6" fill="url(#da)"/><circle cx="173.4" cy="426.7" r="4.1" fill="url(#da)"/><circle cx="204.9" cy="456.0" r="3.1" fill="url(#dc)"/><circle cx="162.0" cy="460.0" r="4.3" fill="url(#dc)"/><circle cx="234.3" cy="447.1" r="3.9" fill="url(#da)"/><circle cx="284.0" cy="421.7" r="4.0" fill="url(#da)"/><circle cx="129.9" cy="480.3" r="2.7" fill="url(#db)"/><circle cx="301.5" cy="467.8" r="3.3" fill="url(#da)"/><circle cx="209.3" cy="439.2" r="3.7" fill="url(#dc)"/><circle cx="189.1" cy="445.1" r="4.5" fill="url(#da)"/><circle cx="182.0" cy="443.5" r="4.1" fill="url(#dc)"/><circle cx="210.5" cy="423.1" r="2.6" fill="url(#da)"/><circle cx="278.8" cy="415.2" r="4.7" fill="url(#dc)"/><circle cx="232.5" cy="419.8" r="4.2" fill="url(#da)"/><circle cx="156.6" cy="443.8" r="3.5" fill="url(#da)"/><circle cx="119.6" cy="430.8" r="3.2" fill="url(#db)"/><circle cx="153.8" cy="434.1" r="2.6" fill="url(#db)"/><circle cx="274.7" cy="434.0" r="4.4" fill="url(#dc)"/><circle cx="257.7" cy="424.0" r="2.3" fill="url(#db)"/><circle cx="296.2" cy="434.9" r="2.8" fill="url(#db)"/><circle cx="151.8" cy="434.9" r="2.8" fill="url(#da)"/><circle cx="81.0" cy="464.1" r="4.4" fill="url(#da)"/><circle cx="233.0" cy="447.3" r="2.7" fill="url(#da)"/><circle cx="234.1" cy="446.0" r="4.7" fill="url(#da)"/><circle cx="282.3" cy="438.0" r="2.3" fill="url(#db)"/><circle cx="275.4" cy="479.6" r="2.5" fill="url(#db)"/><circle cx="193.2" cy="407.7" r="3.4" fill="url(#da)"/><circle cx="228.3" cy="457.2" r="4.0" fill="url(#db)"/><circle cx="194.1" cy="434.0" r="2.6" fill="url(#db)"/><circle cx="275.0" cy="421.8" r="3.4" fill="url(#da)"/><circle cx="155.3" cy="469.5" r="4.5" fill="url(#db)"/><circle cx="112.3" cy="455.9" r="4.4" fill="url(#db)"/></g><g class="tw2"><circle cx="131.8" cy="417.4" r="3.9" fill="url(#da)"/><circle cx="268.4" cy="431.5" r="4.2" fill="url(#da)"/><circle cx="223.3" cy="453.5" r="4.0" fill="url(#db)"/><circle cx="172.8" cy="441.2" r="4.0" fill="url(#dc)"/><circle cx="172.4" cy="415.3" r="4.1" fill="url(#da)"/><circle cx="298.6" cy="447.4" r="4.5" fill="url(#db)"/><circle cx="127.6" cy="426.4" r="2.7" fill="url(#dc)"/><circle cx="232.9" cy="428.8" r="4.4" fill="url(#da)"/><circle cx="151.8" cy="428.4" r="2.7" fill="url(#da)"/><circle cx="266.8" cy="432.1" r="4.6" fill="url(#da)"/><circle cx="123.6" cy="429.6" r="3.2" fill="url(#da)"/><circle cx="133.8" cy="448.4" r="3.0" fill="url(#da)"/><circle cx="231.4" cy="444.0" r="2.9" fill="url(#dc)"/><circle cx="234.2" cy="442.0" r="2.6" fill="url(#da)"/><circle cx="299.4" cy="467.4" r="3.7" fill="url(#da)"/><circle cx="317.2" cy="463.2" r="3.8" fill="url(#dc)"/><circle cx="289.8" cy="439.3" r="2.3" fill="url(#dc)"/><circle cx="286.4" cy="460.1" r="3.4" fill="url(#dc)"/><circle cx="122.1" cy="421.9" r="2.3" fill="url(#db)"/><circle cx="211.2" cy="467.9" r="3.6" fill="url(#da)"/><circle cx="251.3" cy="420.8" r="3.5" fill="url(#da)"/><circle cx="94.9" cy="452.4" r="2.4" fill="url(#db)"/><circle cx="254.1" cy="422.4" r="4.3" fill="url(#dc)"/><circle cx="277.2" cy="436.7" r="3.0" fill="url(#dc)"/><circle cx="314.3" cy="464.3" r="3.0" fill="url(#da)"/><circle cx="154.4" cy="456.8" r="2.5" fill="url(#dc)"/><circle cx="110.5" cy="465.2" r="3.0" fill="url(#da)"/><circle cx="177.6" cy="438.7" r="3.3" fill="url(#da)"/><circle cx="86.3" cy="462.6" r="3.2" fill="url(#db)"/><circle cx="171.2" cy="432.8" r="3.7" fill="url(#db)"/><circle cx="252.0" cy="450.5" r="3.4" fill="url(#dc)"/><circle cx="262.1" cy="460.3" r="4.0" fill="url(#da)"/><circle cx="146.1" cy="421.2" r="3.7" fill="url(#db)"/><circle cx="254.6" cy="426.2" r="4.6" fill="url(#db)"/><circle cx="210.9" cy="430.2" r="2.4" fill="url(#da)"/><circle cx="222.9" cy="450.2" r="4.7" fill="url(#dc)"/><circle cx="316.9" cy="458.2" r="2.8" fill="url(#db)"/><circle cx="242.2" cy="412.2" r="3.1" fill="url(#dc)"/><circle cx="97.1" cy="453.7" r="3.8" fill="url(#dc)"/><circle cx="155.0" cy="431.3" r="4.0" fill="url(#da)"/><circle cx="167.0" cy="433.4" r="3.7" fill="url(#dc)"/><circle cx="248.9" cy="437.2" r="3.8" fill="url(#da)"/><circle cx="202.1" cy="420.8" r="4.0" fill="url(#da)"/><circle cx="77.7" cy="471.3" r="4.4" fill="url(#dc)"/><circle cx="281.2" cy="433.5" r="3.3" fill="url(#dc)"/><circle cx="203.5" cy="405.4" r="2.7" fill="url(#da)"/><circle cx="244.4" cy="430.7" r="2.5" fill="url(#db)"/><circle cx="213.9" cy="475.8" r="4.1" fill="url(#db)"/><circle cx="291.0" cy="445.5" r="4.1" fill="url(#dc)"/><circle cx="263.9" cy="425.7" r="4.2" fill="url(#dc)"/><circle cx="169.7" cy="474.0" r="4.7" fill="url(#db)"/><circle cx="163.1" cy="436.5" r="3.8" fill="url(#da)"/><circle cx="328.8" cy="463.6" r="4.5" fill="url(#dc)"/><circle cx="67.0" cy="470.7" r="3.6" fill="url(#dc)"/><circle cx="210.9" cy="426.6" r="2.6" fill="url(#da)"/><circle cx="212.2" cy="408.3" r="4.3" fill="url(#da)"/><circle cx="262.6" cy="431.8" r="2.8" fill="url(#da)"/><circle cx="117.9" cy="426.2" r="3.1" fill="url(#db)"/><circle cx="194.7" cy="453.3" r="3.0" fill="url(#da)"/><circle cx="184.6" cy="421.4" r="4.4" fill="url(#db)"/><circle cx="210.1" cy="417.0" r="3.9" fill="url(#dc)"/><circle cx="196.7" cy="443.9" r="3.3" fill="url(#da)"/><circle cx="232.3" cy="452.7" r="3.5" fill="url(#dc)"/><circle cx="309.6" cy="477.0" r="3.4" fill="url(#dc)"/><circle cx="105.5" cy="453.2" r="3.6" fill="url(#db)"/><circle cx="241.8" cy="473.5" r="2.6" fill="url(#da)"/><circle cx="189.7" cy="427.7" r="4.2" fill="url(#da)"/><circle cx="113.4" cy="443.8" r="3.8" fill="url(#da)"/></g><g class="tw3"><circle cx="105.7" cy="447.4" r="3.3" fill="url(#dc)"/><circle cx="96.6" cy="439.8" r="3.1" fill="url(#dc)"/><circle cx="266.3" cy="421.8" r="2.8" fill="url(#da)"/><circle cx="222.4" cy="423.6" r="2.7" fill="url(#da)"/><circle cx="310.9" cy="446.1" r="2.3" fill="url(#dc)"/><circle cx="254.6" cy="412.6" r="3.6" fill="url(#da)"/><circle cx="333.3" cy="468.0" r="3.4" fill="url(#dc)"/><circle cx="121.7" cy="467.1" r="4.1" fill="url(#dc)"/><circle cx="216.8" cy="419.1" r="3.8" fill="url(#db)"/><circle cx="289.6" cy="449.1" r="4.0" fill="url(#da)"/><circle cx="139.9" cy="463.4" r="2.4" fill="url(#dc)"/><circle cx="169.7" cy="451.8" r="2.2" fill="url(#dc)"/><circle cx="114.9" cy="468.1" r="4.7" fill="url(#da)"/><circle cx="239.5" cy="421.3" r="3.0" fill="url(#dc)"/><circle cx="270.0" cy="429.6" r="3.3" fill="url(#db)"/><circle cx="231.5" cy="455.5" r="4.6" fill="url(#da)"/><circle cx="202.7" cy="452.4" r="3.3" fill="url(#da)"/><circle cx="234.0" cy="456.1" r="3.8" fill="url(#da)"/><circle cx="301.8" cy="454.5" r="3.0" fill="url(#db)"/><circle cx="141.9" cy="432.4" r="4.1" fill="url(#dc)"/><circle cx="153.6" cy="427.2" r="2.3" fill="url(#db)"/><circle cx="127.9" cy="455.5" r="2.4" fill="url(#da)"/><circle cx="277.3" cy="420.2" r="4.4" fill="url(#dc)"/><circle cx="304.3" cy="457.1" r="3.6" fill="url(#db)"/><circle cx="171.0" cy="465.2" r="2.5" fill="url(#da)"/><circle cx="122.5" cy="432.7" r="3.8" fill="url(#dc)"/><circle cx="195.3" cy="463.4" r="3.3" fill="url(#dc)"/><circle cx="239.5" cy="429.7" r="2.3" fill="url(#da)"/><circle cx="139.9" cy="444.5" r="3.9" fill="url(#db)"/><circle cx="200.8" cy="467.3" r="3.6" fill="url(#dc)"/><circle cx="84.0" cy="468.6" r="4.3" fill="url(#dc)"/><circle cx="100.7" cy="444.5" r="4.1" fill="url(#db)"/><circle cx="185.7" cy="456.8" r="2.5" fill="url(#da)"/><circle cx="281.1" cy="448.5" r="4.1" fill="url(#da)"/><circle cx="276.9" cy="421.6" r="3.6" fill="url(#db)"/><circle cx="267.3" cy="436.9" r="3.2" fill="url(#dc)"/><circle cx="286.6" cy="433.6" r="3.9" fill="url(#da)"/><circle cx="193.7" cy="429.0" r="2.4" fill="url(#da)"/><circle cx="155.6" cy="441.9" r="2.4" fill="url(#da)"/><circle cx="193.4" cy="438.3" r="3.5" fill="url(#da)"/><circle cx="110.7" cy="425.6" r="3.0" fill="url(#da)"/><circle cx="301.8" cy="448.0" r="4.1" fill="url(#da)"/><circle cx="289.0" cy="424.2" r="4.5" fill="url(#db)"/><circle cx="174.9" cy="417.9" r="4.6" fill="url(#da)"/><circle cx="156.4" cy="413.6" r="2.9" fill="url(#da)"/><circle cx="232.9" cy="446.5" r="4.5" fill="url(#db)"/><circle cx="293.6" cy="464.3" r="4.5" fill="url(#db)"/><circle cx="274.0" cy="420.7" r="4.5" fill="url(#da)"/><circle cx="97.2" cy="464.2" r="2.4" fill="url(#da)"/><circle cx="136.5" cy="448.4" r="3.5" fill="url(#da)"/><circle cx="215.4" cy="480.8" r="4.1" fill="url(#da)"/><circle cx="224.4" cy="428.8" r="3.2" fill="url(#db)"/><circle cx="214.8" cy="417.7" r="4.3" fill="url(#dc)"/><circle cx="234.6" cy="439.1" r="3.2" fill="url(#db)"/><circle cx="291.9" cy="434.8" r="4.8" fill="url(#da)"/><circle cx="95.7" cy="445.1" r="3.4" fill="url(#dc)"/><circle cx="319.2" cy="457.2" r="2.5" fill="url(#da)"/><circle cx="194.1" cy="466.5" r="3.6" fill="url(#da)"/><circle cx="225.4" cy="422.0" r="2.5" fill="url(#da)"/><circle cx="204.6" cy="465.0" r="2.3" fill="url(#da)"/><circle cx="210.7" cy="466.8" r="3.3" fill="url(#da)"/><circle cx="262.8" cy="479.0" r="2.9" fill="url(#db)"/><circle cx="283.9" cy="421.3" r="3.7" fill="url(#db)"/></g></g><g class="b" style="animation-delay:0.68s"><g class="tw1"><circle cx="98.6" cy="400.5" r="2.3" fill="url(#db)"/><circle cx="164.9" cy="370.9" r="3.6" fill="url(#da)"/><circle cx="269.7" cy="369.1" r="2.9" fill="url(#dc)"/><circle cx="274.8" cy="383.7" r="3.3" fill="url(#da)"/><circle cx="191.9" cy="395.0" r="2.7" fill="url(#da)"/><circle cx="259.0" cy="391.1" r="4.5" fill="url(#db)"/><circle cx="103.1" cy="400.9" r="3.3" fill="url(#dc)"/><circle cx="89.7" cy="409.9" r="3.0" fill="url(#db)"/><circle cx="154.1" cy="409.7" r="3.8" fill="url(#dc)"/><circle cx="261.3" cy="392.7" r="3.8" fill="url(#db)"/><circle cx="142.8" cy="415.9" r="4.0" fill="url(#dc)"/><circle cx="302.4" cy="415.3" r="4.3" fill="url(#db)"/><circle cx="121.4" cy="384.9" r="4.4" fill="url(#da)"/><circle cx="258.5" cy="361.1" r="4.6" fill="url(#db)"/><circle cx="189.3" cy="376.0" r="2.8" fill="url(#da)"/><circle cx="142.1" cy="363.3" r="3.3" fill="url(#db)"/><circle cx="260.9" cy="410.1" r="3.9" fill="url(#dc)"/><circle cx="121.6" cy="396.5" r="4.2" fill="url(#dc)"/><circle cx="280.8" cy="404.8" r="4.3" fill="url(#da)"/><circle cx="120.0" cy="386.5" r="3.4" fill="url(#da)"/><circle cx="256.4" cy="357.8" r="2.3" fill="url(#da)"/><circle cx="131.8" cy="391.8" r="2.8" fill="url(#da)"/><circle cx="220.2" cy="361.1" r="4.7" fill="url(#db)"/><circle cx="115.4" cy="411.9" r="4.6" fill="url(#da)"/><circle cx="260.9" cy="395.3" r="4.0" fill="url(#da)"/><circle cx="245.8" cy="397.2" r="3.8" fill="url(#da)"/><circle cx="115.4" cy="385.8" r="4.7" fill="url(#dc)"/><circle cx="245.3" cy="364.5" r="2.5" fill="url(#da)"/><circle cx="172.4" cy="398.3" r="4.7" fill="url(#dc)"/><circle cx="269.8" cy="362.1" r="2.8" fill="url(#da)"/><circle cx="247.8" cy="388.7" r="3.5" fill="url(#dc)"/><circle cx="114.1" cy="392.8" r="3.7" fill="url(#db)"/><circle cx="203.3" cy="351.6" r="2.5" fill="url(#dc)"/><circle cx="165.6" cy="382.2" r="4.3" fill="url(#da)"/><circle cx="146.9" cy="402.0" r="2.8" fill="url(#da)"/><circle cx="127.3" cy="397.2" r="4.5" fill="url(#db)"/><circle cx="205.5" cy="384.1" r="4.1" fill="url(#db)"/><circle cx="222.7" cy="373.7" r="3.5" fill="url(#da)"/><circle cx="127.3" cy="364.7" r="3.2" fill="url(#da)"/><circle cx="161.7" cy="382.2" r="2.2" fill="url(#dc)"/><circle cx="222.1" cy="378.0" r="2.2" fill="url(#dc)"/><circle cx="270.6" cy="369.7" r="4.0" fill="url(#dc)"/><circle cx="232.5" cy="364.5" r="3.0" fill="url(#db)"/><circle cx="132.7" cy="378.9" r="4.0" fill="url(#dc)"/><circle cx="108.4" cy="400.8" r="3.9" fill="url(#da)"/><circle cx="166.3" cy="383.7" r="3.1" fill="url(#da)"/><circle cx="108.5" cy="421.5" r="3.7" fill="url(#da)"/></g><g class="tw2"><circle cx="199.2" cy="368.5" r="2.8" fill="url(#da)"/><circle cx="85.5" cy="412.6" r="2.7" fill="url(#dc)"/><circle cx="221.6" cy="381.1" r="2.9" fill="url(#da)"/><circle cx="135.4" cy="381.4" r="3.7" fill="url(#da)"/><circle cx="237.8" cy="357.0" r="3.3" fill="url(#da)"/><circle cx="262.5" cy="367.9" r="3.9" fill="url(#da)"/><circle cx="181.4" cy="406.4" r="3.9" fill="url(#db)"/><circle cx="212.3" cy="353.1" r="3.6" fill="url(#db)"/><circle cx="128.5" cy="366.6" r="3.6" fill="url(#db)"/><circle cx="166.0" cy="389.1" r="4.0" fill="url(#db)"/><circle cx="207.6" cy="360.8" r="2.8" fill="url(#dc)"/><circle cx="206.2" cy="396.8" r="3.0" fill="url(#da)"/><circle cx="282.1" cy="408.6" r="3.7" fill="url(#dc)"/><circle cx="95.9" cy="400.9" r="4.5" fill="url(#da)"/><circle cx="156.1" cy="369.7" r="4.0" fill="url(#da)"/><circle cx="113.2" cy="394.3" r="4.5" fill="url(#da)"/><circle cx="197.1" cy="373.7" r="2.5" fill="url(#da)"/><circle cx="224.5" cy="349.4" r="4.3" fill="url(#da)"/><circle cx="254.9" cy="361.4" r="4.1" fill="url(#dc)"/><circle cx="240.9" cy="402.3" r="2.7" fill="url(#da)"/><circle cx="259.5" cy="377.6" r="4.4" fill="url(#da)"/><circle cx="155.9" cy="373.6" r="2.7" fill="url(#dc)"/><circle cx="222.4" cy="405.2" r="2.9" fill="url(#db)"/><circle cx="285.4" cy="395.3" r="2.3" fill="url(#dc)"/><circle cx="191.7" cy="410.8" r="4.1" fill="url(#da)"/><circle cx="249.9" cy="375.3" r="4.4" fill="url(#db)"/><circle cx="135.3" cy="363.1" r="4.1" fill="url(#db)"/><circle cx="175.1" cy="393.3" r="3.1" fill="url(#da)"/><circle cx="163.2" cy="385.2" r="4.6" fill="url(#dc)"/><circle cx="139.0" cy="365.2" r="3.3" fill="url(#da)"/><circle cx="148.2" cy="412.3" r="4.2" fill="url(#da)"/><circle cx="145.9" cy="358.8" r="2.4" fill="url(#da)"/><circle cx="111.5" cy="381.0" r="3.5" fill="url(#da)"/><circle cx="296.5" cy="397.7" r="3.5" fill="url(#da)"/><circle cx="117.2" cy="391.7" r="2.9" fill="url(#da)"/><circle cx="277.9" cy="413.9" r="3.1" fill="url(#da)"/><circle cx="186.2" cy="380.8" r="4.4" fill="url(#db)"/><circle cx="194.5" cy="404.8" r="2.3" fill="url(#da)"/><circle cx="275.7" cy="379.4" r="3.5" fill="url(#da)"/><circle cx="242.3" cy="394.3" r="2.4" fill="url(#dc)"/><circle cx="227.4" cy="375.4" r="2.2" fill="url(#da)"/><circle cx="244.4" cy="371.1" r="4.7" fill="url(#db)"/><circle cx="239.6" cy="362.9" r="3.2" fill="url(#dc)"/><circle cx="221.8" cy="382.8" r="3.9" fill="url(#da)"/><circle cx="313.7" cy="416.5" r="4.7" fill="url(#dc)"/><circle cx="244.5" cy="390.5" r="4.5" fill="url(#db)"/><circle cx="149.0" cy="352.0" r="2.9" fill="url(#db)"/><circle cx="196.7" cy="411.9" r="2.7" fill="url(#dc)"/><circle cx="300.0" cy="410.9" r="3.7" fill="url(#da)"/><circle cx="141.6" cy="351.4" r="4.5" fill="url(#db)"/><circle cx="119.1" cy="390.6" r="2.9" fill="url(#da)"/><circle cx="303.2" cy="402.8" r="2.4" fill="url(#da)"/><circle cx="311.7" cy="413.0" r="3.9" fill="url(#dc)"/><circle cx="190.3" cy="383.4" r="3.9" fill="url(#dc)"/><circle cx="231.2" cy="402.9" r="4.2" fill="url(#dc)"/><circle cx="210.6" cy="399.6" r="2.3" fill="url(#dc)"/><circle cx="260.5" cy="413.2" r="3.7" fill="url(#da)"/><circle cx="262.7" cy="392.4" r="3.3" fill="url(#db)"/></g><g class="tw3"><circle cx="182.7" cy="415.0" r="4.3" fill="url(#da)"/><circle cx="103.8" cy="392.0" r="4.3" fill="url(#dc)"/><circle cx="192.1" cy="390.8" r="4.1" fill="url(#dc)"/><circle cx="177.3" cy="395.5" r="2.9" fill="url(#dc)"/><circle cx="277.4" cy="409.7" r="4.4" fill="url(#da)"/><circle cx="229.4" cy="379.7" r="3.5" fill="url(#da)"/><circle cx="210.1" cy="363.5" r="4.6" fill="url(#db)"/><circle cx="173.5" cy="414.9" r="4.1" fill="url(#da)"/><circle cx="144.6" cy="382.7" r="2.4" fill="url(#da)"/><circle cx="260.4" cy="410.6" r="4.2" fill="url(#da)"/><circle cx="254.6" cy="359.6" r="3.0" fill="url(#da)"/><circle cx="281.9" cy="402.8" r="3.5" fill="url(#dc)"/><circle cx="129.3" cy="413.7" r="3.3" fill="url(#da)"/><circle cx="248.8" cy="360.4" r="2.4" fill="url(#da)"/><circle cx="135.4" cy="378.1" r="4.7" fill="url(#da)"/><circle cx="197.2" cy="396.7" r="3.9" fill="url(#dc)"/><circle cx="217.6" cy="389.4" r="3.3" fill="url(#db)"/><circle cx="292.6" cy="402.7" r="2.3" fill="url(#dc)"/><circle cx="269.5" cy="397.4" r="4.0" fill="url(#db)"/><circle cx="209.2" cy="388.8" r="4.0" fill="url(#db)"/><circle cx="217.4" cy="420.1" r="3.8" fill="url(#db)"/><circle cx="110.4" cy="403.2" r="3.4" fill="url(#dc)"/><circle cx="278.7" cy="385.0" r="4.2" fill="url(#db)"/><circle cx="263.3" cy="405.8" r="3.8" fill="url(#da)"/><circle cx="244.6" cy="370.4" r="3.1" fill="url(#da)"/><circle cx="299.6" cy="399.1" r="3.9" fill="url(#da)"/><circle cx="148.4" cy="366.2" r="2.9" fill="url(#da)"/><circle cx="168.4" cy="417.0" r="2.3" fill="url(#dc)"/><circle cx="142.1" cy="371.4" r="4.1" fill="url(#da)"/><circle cx="144.8" cy="355.0" r="3.4" fill="url(#db)"/><circle cx="245.8" cy="384.9" r="4.4" fill="url(#da)"/><circle cx="128.1" cy="405.7" r="4.4" fill="url(#da)"/><circle cx="278.4" cy="385.4" r="2.6" fill="url(#db)"/><circle cx="226.3" cy="350.4" r="2.6" fill="url(#da)"/></g></g><g class="b" style="animation-delay:0.96s"><g class="tw1"><circle cx="173.9" cy="318.6" r="3.6" fill="url(#dc)"/><circle cx="183.7" cy="300.3" r="2.9" fill="url(#da)"/><circle cx="134.8" cy="331.5" r="2.7" fill="url(#da)"/><circle cx="209.8" cy="328.2" r="3.1" fill="url(#da)"/><circle cx="168.5" cy="305.5" r="3.7" fill="url(#da)"/><circle cx="243.2" cy="348.7" r="3.0" fill="url(#da)"/><circle cx="220.9" cy="309.9" r="4.6" fill="url(#dc)"/><circle cx="171.5" cy="347.7" r="2.3" fill="url(#da)"/><circle cx="277.8" cy="341.0" r="3.5" fill="url(#dc)"/><circle cx="175.4" cy="318.8" r="4.4" fill="url(#dc)"/><circle cx="185.0" cy="344.3" r="3.2" fill="url(#da)"/><circle cx="133.9" cy="327.2" r="4.2" fill="url(#da)"/><circle cx="200.2" cy="306.5" r="4.7" fill="url(#da)"/><circle cx="177.6" cy="346.6" r="4.5" fill="url(#db)"/><circle cx="161.3" cy="308.9" r="2.6" fill="url(#dc)"/><circle cx="217.8" cy="303.2" r="4.6" fill="url(#dc)"/><circle cx="234.9" cy="360.2" r="3.5" fill="url(#da)"/><circle cx="146.1" cy="351.2" r="3.2" fill="url(#da)"/><circle cx="205.4" cy="299.8" r="2.9" fill="url(#da)"/><circle cx="244.7" cy="341.3" r="3.2" fill="url(#db)"/><circle cx="209.5" cy="347.7" r="4.6" fill="url(#dc)"/><circle cx="252.4" cy="326.8" r="3.6" fill="url(#dc)"/><circle cx="130.6" cy="324.2" r="3.2" fill="url(#da)"/><circle cx="282.5" cy="349.6" r="2.6" fill="url(#db)"/><circle cx="213.6" cy="311.6" r="3.8" fill="url(#da)"/><circle cx="160.4" cy="346.3" r="2.6" fill="url(#db)"/><circle cx="167.3" cy="326.7" r="3.2" fill="url(#da)"/><circle cx="248.2" cy="315.5" r="3.8" fill="url(#da)"/><circle cx="189.2" cy="318.1" r="4.4" fill="url(#dc)"/><circle cx="177.6" cy="294.7" r="2.5" fill="url(#da)"/><circle cx="134.2" cy="330.5" r="2.9" fill="url(#da)"/><circle cx="182.2" cy="350.5" r="4.4" fill="url(#da)"/><circle cx="162.5" cy="302.3" r="2.4" fill="url(#da)"/><circle cx="153.4" cy="339.9" r="2.4" fill="url(#dc)"/><circle cx="177.9" cy="319.0" r="3.5" fill="url(#dc)"/><circle cx="177.6" cy="299.3" r="3.6" fill="url(#dc)"/><circle cx="231.8" cy="353.3" r="3.9" fill="url(#db)"/></g><g class="tw2"><circle cx="184.3" cy="318.8" r="2.2" fill="url(#da)"/><circle cx="156.7" cy="311.7" r="3.8" fill="url(#da)"/><circle cx="132.1" cy="346.4" r="4.8" fill="url(#da)"/><circle cx="129.8" cy="356.9" r="4.3" fill="url(#da)"/><circle cx="213.8" cy="299.4" r="2.8" fill="url(#da)"/><circle cx="256.9" cy="312.6" r="4.0" fill="url(#dc)"/><circle cx="180.1" cy="334.2" r="2.8" fill="url(#dc)"/><circle cx="214.4" cy="313.6" r="3.2" fill="url(#da)"/><circle cx="236.6" cy="321.2" r="4.4" fill="url(#da)"/><circle cx="211.1" cy="317.8" r="4.0" fill="url(#da)"/><circle cx="121.4" cy="361.5" r="3.0" fill="url(#da)"/><circle cx="198.1" cy="308.3" r="4.2" fill="url(#dc)"/><circle cx="172.7" cy="309.3" r="4.6" fill="url(#da)"/><circle cx="169.2" cy="305.8" r="4.7" fill="url(#da)"/><circle cx="243.9" cy="347.1" r="3.9" fill="url(#db)"/><circle cx="170.6" cy="357.6" r="3.1" fill="url(#db)"/><circle cx="159.8" cy="328.2" r="4.1" fill="url(#da)"/><circle cx="196.8" cy="324.4" r="3.1" fill="url(#dc)"/><circle cx="257.8" cy="326.1" r="2.7" fill="url(#dc)"/><circle cx="180.2" cy="319.3" r="3.1" fill="url(#da)"/><circle cx="252.4" cy="331.8" r="3.9" fill="url(#da)"/><circle cx="118.9" cy="337.2" r="4.4" fill="url(#db)"/><circle cx="150.5" cy="358.7" r="3.5" fill="url(#dc)"/><circle cx="188.8" cy="323.8" r="2.2" fill="url(#da)"/><circle cx="162.3" cy="343.8" r="4.1" fill="url(#dc)"/><circle cx="152.0" cy="309.8" r="3.6" fill="url(#db)"/><circle cx="212.6" cy="351.4" r="2.7" fill="url(#db)"/><circle cx="145.8" cy="329.0" r="4.0" fill="url(#da)"/><circle cx="234.5" cy="300.7" r="4.4" fill="url(#da)"/><circle cx="206.7" cy="346.6" r="4.3" fill="url(#dc)"/><circle cx="242.3" cy="305.5" r="2.4" fill="url(#da)"/></g><g class="tw3"><circle cx="267.1" cy="342.4" r="2.9" fill="url(#db)"/><circle cx="151.1" cy="304.6" r="2.9" fill="url(#dc)"/><circle cx="217.9" cy="304.3" r="4.6" fill="url(#dc)"/><circle cx="186.1" cy="322.4" r="3.1" fill="url(#dc)"/><circle cx="123.1" cy="341.6" r="2.6" fill="url(#db)"/><circle cx="149.2" cy="309.5" r="4.4" fill="url(#db)"/><circle cx="232.8" cy="292.8" r="4.6" fill="url(#db)"/><circle cx="194.0" cy="306.7" r="2.6" fill="url(#db)"/><circle cx="146.5" cy="349.2" r="4.6" fill="url(#db)"/><circle cx="166.4" cy="322.7" r="3.9" fill="url(#dc)"/><circle cx="178.7" cy="303.2" r="3.7" fill="url(#da)"/><circle cx="263.8" cy="345.9" r="3.7" fill="url(#dc)"/><circle cx="158.6" cy="325.0" r="4.4" fill="url(#db)"/><circle cx="148.9" cy="349.4" r="2.8" fill="url(#da)"/><circle cx="170.5" cy="349.3" r="4.3" fill="url(#db)"/><circle cx="201.8" cy="293.2" r="2.4" fill="url(#dc)"/><circle cx="185.0" cy="329.9" r="3.8" fill="url(#dc)"/><circle cx="204.4" cy="341.7" r="4.3" fill="url(#db)"/><circle cx="285.4" cy="342.1" r="3.5" fill="url(#dc)"/><circle cx="115.7" cy="346.8" r="2.3" fill="url(#da)"/><circle cx="200.8" cy="302.8" r="2.5" fill="url(#db)"/><circle cx="214.6" cy="295.2" r="2.6" fill="url(#db)"/><circle cx="254.9" cy="323.2" r="3.5" fill="url(#dc)"/><circle cx="212.6" cy="344.6" r="4.5" fill="url(#da)"/><circle cx="266.8" cy="325.4" r="2.9" fill="url(#da)"/></g></g><g class="b" style="animation-delay:1.24s"><g class="tw1"><circle cx="164.1" cy="253.7" r="2.8" fill="url(#dc)"/><circle cx="167.5" cy="245.8" r="3.4" fill="url(#dc)"/><circle cx="210.4" cy="298.4" r="4.6" fill="url(#dc)"/><circle cx="233.8" cy="261.1" r="2.8" fill="url(#da)"/><circle cx="163.2" cy="257.7" r="4.6" fill="url(#dc)"/><circle cx="140.2" cy="284.2" r="3.3" fill="url(#dc)"/><circle cx="166.5" cy="248.4" r="2.9" fill="url(#da)"/><circle cx="147.5" cy="287.6" r="4.2" fill="url(#dc)"/><circle cx="158.2" cy="266.8" r="3.8" fill="url(#dc)"/><circle cx="141.1" cy="289.5" r="4.6" fill="url(#dc)"/><circle cx="205.2" cy="251.7" r="4.5" fill="url(#da)"/><circle cx="234.0" cy="254.5" r="4.2" fill="url(#dc)"/><circle cx="149.7" cy="265.8" r="3.2" fill="url(#dc)"/><circle cx="229.9" cy="256.9" r="3.3" fill="url(#da)"/><circle cx="229.4" cy="237.0" r="2.9" fill="url(#dc)"/><circle cx="131.1" cy="296.8" r="3.3" fill="url(#da)"/><circle cx="236.9" cy="258.3" r="3.5" fill="url(#dc)"/><circle cx="180.8" cy="257.0" r="4.3" fill="url(#da)"/><circle cx="230.2" cy="287.2" r="3.4" fill="url(#dc)"/><circle cx="264.8" cy="299.0" r="4.5" fill="url(#da)"/><circle cx="231.6" cy="235.7" r="3.4" fill="url(#dc)"/><circle cx="191.9" cy="273.0" r="2.6" fill="url(#dc)"/><circle cx="237.5" cy="269.4" r="2.7" fill="url(#dc)"/><circle cx="226.7" cy="243.8" r="3.6" fill="url(#dc)"/><circle cx="200.4" cy="275.7" r="4.3" fill="url(#dc)"/><circle cx="208.9" cy="253.4" r="4.7" fill="url(#dc)"/><circle cx="242.8" cy="259.1" r="2.5" fill="url(#dc)"/><circle cx="228.1" cy="252.4" r="3.9" fill="url(#dc)"/><circle cx="189.6" cy="262.3" r="4.7" fill="url(#da)"/><circle cx="160.8" cy="299.8" r="2.3" fill="url(#dc)"/></g><g class="tw2"><circle cx="225.1" cy="257.3" r="4.4" fill="url(#dc)"/><circle cx="166.7" cy="249.7" r="2.7" fill="url(#dc)"/><circle cx="197.3" cy="264.5" r="4.4" fill="url(#dc)"/><circle cx="172.3" cy="282.2" r="4.1" fill="url(#dc)"/><circle cx="180.6" cy="235.0" r="4.5" fill="url(#dc)"/><circle cx="192.5" cy="286.4" r="4.2" fill="url(#da)"/><circle cx="222.8" cy="257.0" r="4.0" fill="url(#da)"/><circle cx="231.8" cy="265.5" r="3.4" fill="url(#dc)"/><circle cx="224.9" cy="285.5" r="3.7" fill="url(#dc)"/><circle cx="165.1" cy="249.5" r="4.4" fill="url(#dc)"/><circle cx="202.9" cy="249.6" r="4.8" fill="url(#dc)"/><circle cx="206.2" cy="243.3" r="4.2" fill="url(#dc)"/><circle cx="185.9" cy="297.1" r="3.0" fill="url(#da)"/><circle cx="199.1" cy="249.7" r="3.6" fill="url(#da)"/><circle cx="170.0" cy="285.4" r="2.5" fill="url(#dc)"/><circle cx="153.0" cy="292.1" r="3.9" fill="url(#dc)"/><circle cx="195.6" cy="281.8" r="2.6" fill="url(#dc)"/><circle cx="235.5" cy="267.9" r="3.8" fill="url(#dc)"/><circle cx="221.6" cy="243.5" r="2.3" fill="url(#dc)"/><circle cx="155.3" cy="274.8" r="4.3" fill="url(#da)"/><circle cx="160.4" cy="264.7" r="2.9" fill="url(#dc)"/><circle cx="161.5" cy="272.5" r="4.2" fill="url(#dc)"/><circle cx="209.3" cy="245.9" r="4.1" fill="url(#dc)"/><circle cx="192.0" cy="255.2" r="2.4" fill="url(#da)"/><circle cx="259.0" cy="290.8" r="3.2" fill="url(#dc)"/><circle cx="217.3" cy="241.9" r="2.5" fill="url(#da)"/><circle cx="218.9" cy="298.2" r="3.3" fill="url(#dc)"/><circle cx="244.5" cy="283.7" r="4.3" fill="url(#dc)"/></g><g class="tw3"><circle cx="156.1" cy="290.7" r="4.3" fill="url(#dc)"/><circle cx="263.6" cy="295.0" r="2.5" fill="url(#dc)"/><circle cx="245.6" cy="292.5" r="2.3" fill="url(#dc)"/><circle cx="241.1" cy="252.2" r="2.2" fill="url(#dc)"/><circle cx="244.7" cy="270.0" r="4.4" fill="url(#dc)"/><circle cx="224.4" cy="279.1" r="4.0" fill="url(#da)"/><circle cx="185.3" cy="240.9" r="2.8" fill="url(#dc)"/><circle cx="190.4" cy="294.0" r="3.4" fill="url(#dc)"/><circle cx="264.7" cy="285.4" r="3.7" fill="url(#dc)"/><circle cx="166.8" cy="241.1" r="3.4" fill="url(#dc)"/><circle cx="242.9" cy="273.8" r="3.8" fill="url(#dc)"/><circle cx="226.9" cy="240.8" r="3.7" fill="url(#dc)"/><circle cx="126.8" cy="298.2" r="3.8" fill="url(#dc)"/><circle cx="162.7" cy="273.8" r="4.0" fill="url(#dc)"/><circle cx="230.5" cy="271.3" r="4.3" fill="url(#da)"/><circle cx="176.5" cy="249.7" r="3.8" fill="url(#dc)"/><circle cx="261.3" cy="291.8" r="2.7" fill="url(#dc)"/><circle cx="191.5" cy="277.1" r="4.5" fill="url(#dc)"/><circle cx="156.0" cy="267.6" r="3.2" fill="url(#dc)"/><circle cx="194.2" cy="285.2" r="4.0" fill="url(#dc)"/><circle cx="236.2" cy="274.8" r="3.4" fill="url(#da)"/><circle cx="221.3" cy="256.7" r="4.4" fill="url(#da)"/><circle cx="243.9" cy="281.0" r="3.3" fill="url(#dc)"/><circle cx="181.1" cy="269.0" r="3.8" fill="url(#dc)"/><circle cx="169.5" cy="266.5" r="3.2" fill="url(#dc)"/><circle cx="263.2" cy="296.2" r="3.2" fill="url(#da)"/><circle cx="200.4" cy="256.0" r="4.8" fill="url(#da)"/><circle cx="228.0" cy="264.7" r="4.3" fill="url(#dc)"/></g></g><g class="b" style="animation-delay:1.52s"><g class="tw1"><circle cx="162.5" cy="226.9" r="4.1" fill="url(#dc)"/><circle cx="238.5" cy="236.7" r="3.2" fill="url(#dc)"/><circle cx="177.1" cy="199.3" r="2.9" fill="url(#dc)"/><circle cx="210.5" cy="192.6" r="3.8" fill="url(#da)"/><circle cx="204.8" cy="230.6" r="4.8" fill="url(#dc)"/><circle cx="209.0" cy="236.2" r="2.3" fill="url(#dc)"/><circle cx="168.3" cy="229.4" r="2.8" fill="url(#da)"/><circle cx="165.7" cy="226.0" r="4.2" fill="url(#dc)"/><circle cx="207.8" cy="199.0" r="4.4" fill="url(#dc)"/><circle cx="217.0" cy="216.0" r="2.3" fill="url(#dc)"/><circle cx="154.3" cy="238.9" r="4.6" fill="url(#dc)"/><circle cx="180.0" cy="203.0" r="2.8" fill="url(#dc)"/></g><g class="tw2"><circle cx="194.9" cy="186.3" r="4.5" fill="url(#da)"/><circle cx="182.7" cy="208.6" r="4.5" fill="url(#dc)"/><circle cx="229.6" cy="213.0" r="2.8" fill="url(#dc)"/><circle cx="182.9" cy="208.5" r="2.9" fill="url(#dc)"/><circle cx="183.9" cy="228.6" r="3.2" fill="url(#da)"/><circle cx="230.3" cy="239.4" r="4.4" fill="url(#dc)"/><circle cx="168.5" cy="218.0" r="3.6" fill="url(#da)"/><circle cx="219.1" cy="190.7" r="4.6" fill="url(#dc)"/><circle cx="207.0" cy="211.9" r="3.9" fill="url(#dc)"/><circle cx="225.7" cy="210.8" r="2.9" fill="url(#dc)"/><circle cx="191.6" cy="204.5" r="4.4" fill="url(#dc)"/><circle cx="207.6" cy="242.3" r="3.7" fill="url(#dc)"/><circle cx="208.2" cy="211.4" r="3.4" fill="url(#dc)"/><circle cx="213.0" cy="236.1" r="2.4" fill="url(#dc)"/><circle cx="176.3" cy="207.4" r="2.3" fill="url(#da)"/><circle cx="155.2" cy="236.3" r="2.6" fill="url(#dc)"/><circle cx="222.7" cy="210.0" r="2.8" fill="url(#dc)"/></g><g class="tw3"><circle cx="214.7" cy="178.6" r="4.5" fill="url(#dc)"/><circle cx="191.3" cy="191.1" r="3.9" fill="url(#dc)"/><circle cx="204.5" cy="195.2" r="4.2" fill="url(#dc)"/><circle cx="187.0" cy="201.0" r="3.8" fill="url(#dc)"/><circle cx="243.7" cy="235.2" r="3.3" fill="url(#da)"/><circle cx="186.8" cy="187.7" r="2.8" fill="url(#da)"/><circle cx="192.9" cy="231.9" r="4.5" fill="url(#dc)"/><circle cx="223.5" cy="226.2" r="3.4" fill="url(#dc)"/><circle cx="229.7" cy="211.7" r="3.5" fill="url(#da)"/><circle cx="207.8" cy="209.0" r="2.6" fill="url(#dc)"/><circle cx="164.9" cy="223.8" r="3.0" fill="url(#dc)"/></g></g><g class="b" style="animation-delay:1.80s"><g class="tw1"><circle cx="209.4" cy="174.8" r="4.4" fill="url(#dc)"/></g><g class="tw2"><circle cx="184.6" cy="177.4" r="4.3" fill="url(#dc)"/><circle cx="191.5" cy="172.5" r="3.5" fill="url(#dc)"/><circle cx="206.2" cy="169.1" r="2.4" fill="url(#dc)"/><circle cx="192.5" cy="173.0" r="3.9" fill="url(#dc)"/><circle cx="197.2" cy="178.1" r="4.2" fill="url(#da)"/><circle cx="218.3" cy="169.9" r="3.8" fill="url(#dc)"/><circle cx="179.6" cy="170.5" r="3.3" fill="url(#dc)"/><circle cx="198.3" cy="174.5" r="3.1" fill="url(#dc)"/><circle cx="215.4" cy="166.4" r="3.9" fill="url(#dc)"/><circle cx="195.6" cy="160.0" r="3.7" fill="url(#da)"/></g><g class="tw3"><circle cx="191.9" cy="178.2" r="4.2" fill="url(#dc)"/></g></g>
+<g class="orn" filter="url(#gw)"><circle cx="183.4" cy="399.9" r="3.7" fill="#8cd9ff" style="animation-delay:0.96s"/><circle cx="150.0" cy="253.3" r="3.8" fill="#ffd973" style="animation-delay:0.95s"/><circle cx="231.6" cy="239.2" r="2.9" fill="#8cd9ff" style="animation-delay:1.72s"/><circle cx="161.8" cy="245.3" r="3.4" fill="#ffffff" style="animation-delay:0.59s"/><circle cx="251.6" cy="346.9" r="3.6" fill="#ffd973" style="animation-delay:1.09s"/><circle cx="227.9" cy="224.1" r="3.4" fill="#ffd973" style="animation-delay:0.03s"/><circle cx="176.9" cy="343.9" r="2.9" fill="#ffd973" style="animation-delay:0.59s"/><circle cx="245.1" cy="283.4" r="3.3" fill="#ffd973" style="animation-delay:1.32s"/><circle cx="94.9" cy="391.8" r="3.0" fill="#ffd973" style="animation-delay:1.09s"/><circle cx="247.3" cy="300.8" r="3.1" fill="#8cd9ff" style="animation-delay:2.10s"/><circle cx="220.1" cy="193.0" r="3.4" fill="#ffd973" style="animation-delay:2.17s"/><circle cx="136.6" cy="285.9" r="3.6" fill="#8cd9ff" style="animation-delay:2.40s"/><circle cx="230.3" cy="251.3" r="3.2" fill="#ffd973" style="animation-delay:0.10s"/><circle cx="190.3" cy="282.5" r="3.2" fill="#ffffff" style="animation-delay:1.54s"/><circle cx="207.2" cy="357.6" r="2.6" fill="#ffd973" style="animation-delay:0.35s"/><circle cx="203.7" cy="198.1" r="2.7" fill="#ffd973" style="animation-delay:0.06s"/><circle cx="161.5" cy="461.5" r="3.2" fill="#8cd9ff" style="animation-delay:0.86s"/><circle cx="84.5" cy="458.8" r="2.9" fill="#ffffff" style="animation-delay:0.58s"/><circle cx="248.6" cy="248.6" r="3.7" fill="#ffffff" style="animation-delay:1.57s"/><circle cx="263.1" cy="305.5" r="3.2" fill="#ffd973" style="animation-delay:1.99s"/><circle cx="121.1" cy="328.4" r="4.0" fill="#ffd973" style="animation-delay:0.23s"/><circle cx="201.0" cy="356.2" r="2.9" fill="#ffd973" style="animation-delay:1.50s"/><circle cx="244.8" cy="255.9" r="3.8" fill="#8cd9ff" style="animation-delay:2.44s"/><circle cx="173.1" cy="205.5" r="3.6" fill="#ffd973" style="animation-delay:0.12s"/><circle cx="290.9" cy="400.0" r="3.6" fill="#ffd973" style="animation-delay:1.25s"/><circle cx="252.1" cy="340.5" r="2.8" fill="#ffd973" style="animation-delay:2.18s"/><circle cx="205.3" cy="211.6" r="3.7" fill="#ffffff" style="animation-delay:0.86s"/><circle cx="276.9" cy="400.9" r="4.0" fill="#ffffff" style="animation-delay:1.07s"/><circle cx="275.3" cy="406.1" r="3.7" fill="#ffd973" style="animation-delay:1.60s"/><circle cx="134.3" cy="300.5" r="2.7" fill="#ffd973" style="animation-delay:1.20s"/></g>
+<g filter="url(#gw)"><path class="rib" pathLength="1" d="M332.1 477.6 L323.2 477.3 L313.5 476.9 L302.9 476.4 L291.6 475.9 L279.6 475.3 L267.1 474.7 L254.1 474.0 L240.8 473.2 L227.2 472.3 L213.6 471.3 L199.8 470.3 L186.2 469.2 L172.7 468.0 L159.5 466.8 L146.8 465.5 L134.5 464.1 L122.8 462.6 L111.7 461.1 L101.5 459.5 L92.0 457.9 L83.4 456.2 L75.8 454.5 L69.3 452.8 L63.7 451.0 L59.3 449.2 L56.0 447.4 L53.8 445.5 L52.8 443.7 L52.9 441.8 L54.2 440.0 L56.6 438.2 L60.2 436.4 L64.8 434.6 L70.4 432.9 L77.0 431.1 L84.5 429.5 L92.8 427.9 L102.0 426.3 L111.8 424.8 L122.3 423.3 L133.3 421.9 L144.8 420.6 L156.6 419.3 L168.7 418.1 L181.0 416.9 L193.3 415.9 L205.6 414.8 L217.8 413.9 L229.8 413.0 L241.4 412.2 L252.7 411.5 L263.5 410.8 L273.7 410.2 L283.2 409.6 L292.1 409.0 L300.2 408.6 L307.4 408.1 L313.8 407.7 L319.2 407.3 L323.7 407.0 L327.2 406.6 L329.6 406.3 L331.0 406.0 L331.4 405.7 L330.8 405.3 L329.2 405.0 L326.5 404.7 L322.9 404.3 L318.4 403.9 L312.9 403.5 L306.7 403.0 L299.6 402.5 L291.8 402.0 L283.3 401.4 L274.3 400.8 L264.7 400.1 L254.7 399.4 L244.4 398.6 L233.7 397.8 L222.9 396.8 L212.0 395.9 L201.1 394.8 L190.2 393.8 L179.5 392.6 L169.0 391.4 L158.9 390.2 L149.1 388.9 L139.8 387.5 L131.1 386.1 L122.9 384.6 L115.4 383.1 L108.6 381.6 L102.6 380.1 L97.4 378.5 L93.1 376.9 L89.6 375.2 L86.9 373.6 L85.2 371.9 L84.4 370.3 L84.5 368.6 L85.5 367.0 L87.4 365.3 L90.2 363.7 L93.8 362.1 L98.2 360.5 L103.3 359.0 L109.2 357.4 L115.7 356.0 L122.8 354.5 L130.5 353.1 L138.7 351.7 L147.2 350.4 L156.2 349.2 L165.3 347.9 L174.7 346.8 L184.2 345.7 L193.8 344.6 L203.3 343.6 L212.7 342.6 L221.9 341.7 L230.9 340.9 L239.6 340.0 L247.9 339.3 L255.7 338.5 L263.1 337.8 L269.9 337.2 L276.0 336.6 L281.6 336.0 L286.4 335.4 L290.6 334.9 L294.0 334.3 L296.6 333.8 L298.5 333.3 L299.5 332.8 L299.8 332.3 L299.3 331.8 L298.0 331.3 L296.0 330.8 L293.3 330.2 L289.8 329.7 L285.7 329.1 L280.9 328.5 L275.6 327.8 L269.7 327.2 L263.3 326.5 L256.5 325.7 L249.3 324.9 L241.8 324.1 L234.0 323.3 L226.1 322.4 L218.0 321.4 L209.8 320.4 L201.7 319.4 L193.6 318.3 L185.7 317.2 L177.9 316.0 L170.4 314.8 L163.2 313.6 L156.3 312.3 L149.9 311.0 L143.9 309.7 L138.4 308.3 L133.5 306.9 L129.1 305.5 L125.3 304.1 L122.1 302.7 L119.6 301.2 L117.8 299.7 L116.6 298.3 L116.0 296.8 L116.1 295.3 L116.9 293.9 L118.3 292.4 L120.4 291.0 L123.0 289.5 L126.3 288.1 L130.0 286.7 L134.3 285.4 L139.0 284.0 L144.2 282.7 L149.7 281.4 L155.6 280.2 L161.7 279.0 L168.1 277.8 L174.7 276.6 L181.3 275.5 L188.1 274.4 L194.8 273.4 L201.6 272.4 L208.2 271.4 L214.7 270.4 L221.0 269.5 L227.1 268.6 L232.8 267.8 L238.3 267.0 L243.4 266.2 L248.1 265.4 L252.3 264.6 L256.1 263.9 L259.4 263.2 L262.2 262.4 L264.5 261.7 L266.2 261.1 L267.4 260.4 L268.1 259.7 L268.2 259.0 L267.8 258.3 L266.8 257.6 L265.4 256.9 L263.4 256.2 L261.0 255.4 L258.1 254.7 L254.8 253.9 L251.2 253.1 L247.1 252.3 L242.8 251.5 L238.2 250.7 L233.3 249.8 L228.3 248.9 L223.1 247.9 L217.8 247.0 L212.4 246.0 L207.1 245.0 L201.7 243.9 L196.4 242.9 L191.2 241.8 L186.2 240.7 L181.3 239.5 L176.7 238.3 L172.3 237.2 L168.2 236.0 L164.4 234.7 L161.0 233.5 L157.9 232.3 L155.2 231.0 L152.9 229.7 L151.0 228.4 L149.5 227.2 L148.4 225.9 L147.8 224.6 L147.6 223.3 L147.8 222.0 L148.4 220.7 L149.4 219.5 L150.8 218.2 L152.5 216.9 L154.6 215.7 L157.0 214.5 L159.7 213.3 L162.7 212.1 L165.9 210.9 L169.4 209.7 L173.0 208.6 L176.7 207.5 L180.6 206.3 L184.6 205.3 L188.5 204.2 L192.6 203.1 L196.5 202.1 L200.5 201.1 L204.3 200.1 L208.1 199.1 L211.7 198.2 L215.1 197.2 L218.4 196.3 L221.4 195.4 L224.2 194.5 L226.7 193.6 L229.0 192.7 L231.0 191.8 L232.7 190.9 L234.1 190.1 L235.2 189.2 L236.0 188.3 L236.5 187.5 L236.7 186.6 L236.6 185.7 L236.2 184.8 L235.5 184.0 L234.6 183.1 L233.4 182.2 L231.9 181.3 L230.3 180.4 L228.4 179.4 L226.4 178.5 L224.2 177.5 L221.8 176.6 L219.4 175.6 L216.8 174.6 L214.2 173.6 L211.6 172.6 L208.9 171.6 L206.3 170.6 L203.7 169.5 L201.1 168.5 L198.6 167.4 L196.2 166.3 L193.9 165.3 L191.7 164.2 L189.6 163.1 L187.7 162.0 L186.0 160.9 L184.5 159.8 L183.1 158.6 L181.9 157.5 L180.9 156.4 L180.1 155.3 L179.5 154.2 L179.1 153.1 L178.9 152.0 L178.9 150.8 L179.1 149.7 L179.4 148.6 L179.9 147.6 L180.5 146.5 L181.3 145.4 L182.2 144.3 L183.2 143.2 L184.4 142.2 L185.6 141.1"/><path class="glint" pathLength="1" d="M332.1 477.6 L323.2 477.3 L313.5 476.9 L302.9 476.4 L291.6 475.9 L279.6 475.3 L267.1 474.7 L254.1 474.0 L240.8 473.2 L227.2 472.3 L213.6 471.3 L199.8 470.3 L186.2 469.2 L172.7 468.0 L159.5 466.8 L146.8 465.5 L134.5 464.1 L122.8 462.6 L111.7 461.1 L101.5 459.5 L92.0 457.9 L83.4 456.2 L75.8 454.5 L69.3 452.8 L63.7 451.0 L59.3 449.2 L56.0 447.4 L53.8 445.5 L52.8 443.7 L52.9 441.8 L54.2 440.0 L56.6 438.2 L60.2 436.4 L64.8 434.6 L70.4 432.9 L77.0 431.1 L84.5 429.5 L92.8 427.9 L102.0 426.3 L111.8 424.8 L122.3 423.3 L133.3 421.9 L144.8 420.6 L156.6 419.3 L168.7 418.1 L181.0 416.9 L193.3 415.9 L205.6 414.8 L217.8 413.9 L229.8 413.0 L241.4 412.2 L252.7 411.5 L263.5 410.8 L273.7 410.2 L283.2 409.6 L292.1 409.0 L300.2 408.6 L307.4 408.1 L313.8 407.7 L319.2 407.3 L323.7 407.0 L327.2 406.6 L329.6 406.3 L331.0 406.0 L331.4 405.7 L330.8 405.3 L329.2 405.0 L326.5 404.7 L322.9 404.3 L318.4 403.9 L312.9 403.5 L306.7 403.0 L299.6 402.5 L291.8 402.0 L283.3 401.4 L274.3 400.8 L264.7 400.1 L254.7 399.4 L244.4 398.6 L233.7 397.8 L222.9 396.8 L212.0 395.9 L201.1 394.8 L190.2 393.8 L179.5 392.6 L169.0 391.4 L158.9 390.2 L149.1 388.9 L139.8 387.5 L131.1 386.1 L122.9 384.6 L115.4 383.1 L108.6 381.6 L102.6 380.1 L97.4 378.5 L93.1 376.9 L89.6 375.2 L86.9 373.6 L85.2 371.9 L84.4 370.3 L84.5 368.6 L85.5 367.0 L87.4 365.3 L90.2 363.7 L93.8 362.1 L98.2 360.5 L103.3 359.0 L109.2 357.4 L115.7 356.0 L122.8 354.5 L130.5 353.1 L138.7 351.7 L147.2 350.4 L156.2 349.2 L165.3 347.9 L174.7 346.8 L184.2 345.7 L193.8 344.6 L203.3 343.6 L212.7 342.6 L221.9 341.7 L230.9 340.9 L239.6 340.0 L247.9 339.3 L255.7 338.5 L263.1 337.8 L269.9 337.2 L276.0 336.6 L281.6 336.0 L286.4 335.4 L290.6 334.9 L294.0 334.3 L296.6 333.8 L298.5 333.3 L299.5 332.8 L299.8 332.3 L299.3 331.8 L298.0 331.3 L296.0 330.8 L293.3 330.2 L289.8 329.7 L285.7 329.1 L280.9 328.5 L275.6 327.8 L269.7 327.2 L263.3 326.5 L256.5 325.7 L249.3 324.9 L241.8 324.1 L234.0 323.3 L226.1 322.4 L218.0 321.4 L209.8 320.4 L201.7 319.4 L193.6 318.3 L185.7 317.2 L177.9 316.0 L170.4 314.8 L163.2 313.6 L156.3 312.3 L149.9 311.0 L143.9 309.7 L138.4 308.3 L133.5 306.9 L129.1 305.5 L125.3 304.1 L122.1 302.7 L119.6 301.2 L117.8 299.7 L116.6 298.3 L116.0 296.8 L116.1 295.3 L116.9 293.9 L118.3 292.4 L120.4 291.0 L123.0 289.5 L126.3 288.1 L130.0 286.7 L134.3 285.4 L139.0 284.0 L144.2 282.7 L149.7 281.4 L155.6 280.2 L161.7 279.0 L168.1 277.8 L174.7 276.6 L181.3 275.5 L188.1 274.4 L194.8 273.4 L201.6 272.4 L208.2 271.4 L214.7 270.4 L221.0 269.5 L227.1 268.6 L232.8 267.8 L238.3 267.0 L243.4 266.2 L248.1 265.4 L252.3 264.6 L256.1 263.9 L259.4 263.2 L262.2 262.4 L264.5 261.7 L266.2 261.1 L267.4 260.4 L268.1 259.7 L268.2 259.0 L267.8 258.3 L266.8 257.6 L265.4 256.9 L263.4 256.2 L261.0 255.4 L258.1 254.7 L254.8 253.9 L251.2 253.1 L247.1 252.3 L242.8 251.5 L238.2 250.7 L233.3 249.8 L228.3 248.9 L223.1 247.9 L217.8 247.0 L212.4 246.0 L207.1 245.0 L201.7 243.9 L196.4 242.9 L191.2 241.8 L186.2 240.7 L181.3 239.5 L176.7 238.3 L172.3 237.2 L168.2 236.0 L164.4 234.7 L161.0 233.5 L157.9 232.3 L155.2 231.0 L152.9 229.7 L151.0 228.4 L149.5 227.2 L148.4 225.9 L147.8 224.6 L147.6 223.3 L147.8 222.0 L148.4 220.7 L149.4 219.5 L150.8 218.2 L152.5 216.9 L154.6 215.7 L157.0 214.5 L159.7 213.3 L162.7 212.1 L165.9 210.9 L169.4 209.7 L173.0 208.6 L176.7 207.5 L180.6 206.3 L184.6 205.3 L188.5 204.2 L192.6 203.1 L196.5 202.1 L200.5 201.1 L204.3 200.1 L208.1 199.1 L211.7 198.2 L215.1 197.2 L218.4 196.3 L221.4 195.4 L224.2 194.5 L226.7 193.6 L229.0 192.7 L231.0 191.8 L232.7 190.9 L234.1 190.1 L235.2 189.2 L236.0 188.3 L236.5 187.5 L236.7 186.6 L236.6 185.7 L236.2 184.8 L235.5 184.0 L234.6 183.1 L233.4 182.2 L231.9 181.3 L230.3 180.4 L228.4 179.4 L226.4 178.5 L224.2 177.5 L221.8 176.6 L219.4 175.6 L216.8 174.6 L214.2 173.6 L211.6 172.6 L208.9 171.6 L206.3 170.6 L203.7 169.5 L201.1 168.5 L198.6 167.4 L196.2 166.3 L193.9 165.3 L191.7 164.2 L189.6 163.1 L187.7 162.0 L186.0 160.9 L184.5 159.8 L183.1 158.6 L181.9 157.5 L180.9 156.4 L180.1 155.3 L179.5 154.2 L179.1 153.1 L178.9 152.0 L178.9 150.8 L179.1 149.7 L179.4 148.6 L179.9 147.6 L180.5 146.5 L181.3 145.4 L182.2 144.3 L183.2 143.2 L184.4 142.2 L185.6 141.1"/></g>
+<path class="heart" filter="url(#gw)" d="M200.0 81.8 L200.0 81.6 L200.1 81.3 L200.2 80.7 L200.4 79.9 L200.8 79.0 L201.3 78.0 L202.1 76.9 L203.0 75.9 L204.1 75.0 L205.3 74.2 L206.7 73.6 L208.2 73.2 L209.8 73.1 L211.4 73.2 L213.0 73.6 L214.5 74.3 L215.9 75.2 L217.2 76.3 L218.3 77.6 L219.1 79.0 L219.7 80.6 L220.0 82.2 L220.0 83.8 L219.7 85.5 L219.1 87.2 L218.3 88.8 L217.2 90.4 L215.9 91.9 L214.5 93.4 L213.0 94.9 L211.4 96.3 L209.8 97.7 L208.2 99.0 L206.7 100.3 L205.3 101.6 L204.1 102.8 L203.0 104.0 L202.1 105.1 L201.3 106.1 L200.8 107.0 L200.4 107.8 L200.2 108.4 L200.1 108.9 L200.0 109.2 L200.0 109.2 L200.0 109.2 L199.9 108.9 L199.8 108.4 L199.6 107.8 L199.2 107.0 L198.7 106.1 L197.9 105.1 L197.0 104.0 L195.9 102.8 L194.7 101.6 L193.3 100.3 L191.8 99.0 L190.2 97.7 L188.6 96.3 L187.0 94.9 L185.5 93.4 L184.1 91.9 L182.8 90.4 L181.7 88.8 L180.9 87.2 L180.3 85.5 L180.0 83.8 L180.0 82.2 L180.3 80.6 L180.9 79.0 L181.7 77.6 L182.8 76.3 L184.1 75.2 L185.5 74.3 L187.0 73.6 L188.6 73.2 L190.2 73.1 L191.8 73.2 L193.3 73.6 L194.7 74.2 L195.9 75.0 L197.0 75.9 L197.9 76.9 L198.7 78.0 L199.2 79.0 L199.6 79.9 L199.8 80.7 L199.9 81.3 L200.0 81.6Z"/>
+</svg><div class="snow"><i style="left:37.0%;width:4.4px;height:4.4px;animation-duration:9.9s;animation-delay:-8.8s"></i><i style="left:85.6%;width:4.7px;height:4.7px;animation-duration:14.3s;animation-delay:-2.1s"></i><i style="left:29.6%;width:4.8px;height:4.8px;animation-duration:7.1s;animation-delay:-10.9s"></i><i style="left:43.8%;width:3.7px;height:3.7px;animation-duration:14.4s;animation-delay:-12.3s"></i><i style="left:60.8%;width:2.5px;height:2.5px;animation-duration:9.5s;animation-delay:-14.9s"></i><i style="left:95.7%;width:3.1px;height:3.1px;animation-duration:11.8s;animation-delay:-9.9s"></i><i style="left:67.2%;width:2.3px;height:2.3px;animation-duration:7.1s;animation-delay:-1.6s"></i><i style="left:42.6%;width:4.7px;height:4.7px;animation-duration:11.3s;animation-delay:-2.7s"></i><i style="left:52.0%;width:4.7px;height:4.7px;animation-duration:10.5s;animation-delay:-2.9s"></i><i style="left:51.7%;width:4.6px;height:4.6px;animation-duration:12.6s;animation-delay:-1.0s"></i><i style="left:87.2%;width:2.5px;height:2.5px;animation-duration:13.8s;animation-delay:-7.9s"></i><i style="left:73.0%;width:3.7px;height:3.7px;animation-duration:13.6s;animation-delay:-12.6s"></i><i style="left:4.2%;width:3.7px;height:3.7px;animation-duration:12.7s;animation-delay:-11.2s"></i><i style="left:40.5%;width:4.5px;height:4.5px;animation-duration:10.1s;animation-delay:-0.7s"></i><i style="left:73.2%;width:3.4px;height:3.4px;animation-duration:14.0s;animation-delay:-1.9s"></i><i style="left:44.4%;width:4.4px;height:4.4px;animation-duration:10.4s;animation-delay:-4.4s"></i><i style="left:3.1%;width:3.8px;height:3.8px;animation-duration:11.6s;animation-delay:-1.2s"></i><i style="left:6.4%;width:2.3px;height:2.3px;animation-duration:7.4s;animation-delay:-7.1s"></i><i style="left:89.6%;width:3.1px;height:3.1px;animation-duration:10.4s;animation-delay:-9.4s"></i><i style="left:4.2%;width:4.5px;height:4.5px;animation-duration:14.8s;animation-delay:-12.8s"></i><i style="left:99.5%;width:2.6px;height:2.6px;animation-duration:12.9s;animation-delay:-0.2s"></i><i style="left:96.9%;width:3.0px;height:3.0px;animation-duration:9.0s;animation-delay:-14.6s"></i><i style="left:83.6%;width:2.1px;height:2.1px;animation-duration:9.8s;animation-delay:-3.2s"></i><i style="left:17.4%;width:2.8px;height:2.8px;animation-duration:9.9s;animation-delay:-1.9s"></i><i style="left:95.8%;width:4.4px;height:4.4px;animation-duration:12.8s;animation-delay:-10.0s"></i><i style="left:72.1%;width:3.2px;height:3.2px;animation-duration:14.7s;animation-delay:-10.5s"></i></div></div><!--/FB-->
+
+<div id="bar" class="glass ui">
+  <button id="bMusic" class="on" aria-label="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>
+  <button id="bReplay" aria-label="重播"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3.5V9h5.5"/></svg></button>
+</div>
+
+<div id="card">
+  <h1>Merry Christmas</h1>
+  <div id="msg"><span id="msgT">愿你的冬天有光，
+愿所有的愿望都被温柔接住。
+圣诞快乐，岁岁平安。</span><span class="caret"></span></div>
+</div>
+<div id="hint">拖动可以旋转圣诞树</div>
+
+
+<script>
+// 先标记 JS 可用；若 WebGL 不可用、脚本报错或 2 秒内没画出东西，就切到兼容模式
+var HTML=document.documentElement;HTML.className+=' js';
+window.__glState=0;
+function glFail(){if(window.__glState)return;window.__glState=-1;HTML.className+=' nogl';var c=document.getElementById('gl');if(c)c.style.display='none'}
+function glOk(){if(window.__glState)return;window.__glState=1;HTML.className+=' gl'}
+window.addEventListener('error',function(){if(window.__glState!==1)glFail()});
+setTimeout(function(){if(!window.__glState)glFail()},2000);
+if(/[?&]nogl/.test(location.search))glFail();
+</script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+
+/* ---------------- 配色 & 文案 ---------------- */
+var TH={tree:[1,.3,.68],tree2:[.66,.3,1],rib:[1,.88,.96],heart:[1,.4,.68],gift:[1,.36,.72],bow:[1,.84,.55],orn:[[1,.85,.45],[.55,.85,1],[1,1,1]],bg1:[.018,.008,.035],bg2:[.07,.018,.07],glow:[.42,.08,.3]};
+var MSG='愿你的冬天有光，\n愿所有的愿望都被温柔接住。\n圣诞快乐，岁岁平安。';
+var Q;try{Q=new URLSearchParams(location.search)}catch(e){Q={get:function(){return null}}}
+
+/* ---------------- 工具 ---------------- */
+var R=Math.random, TAU=Math.PI*2;
+function cl(v){return v<0?0:v>1?1:v}
+function ease(x){x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function eOut(x){x=cl(x);return 1-Math.pow(1-x,3)}
+function mix3(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ---------------- WebGL ---------------- */
+var cv=$('#gl');
+var gl=null;
+try{gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl')}catch(e){}
+if(!gl){glFail();return}
+
+var PVS='attribute vec3 aP;attribute vec3 aC;attribute vec2 aS;uniform mat4 uM;uniform float uK;uniform float uMax;varying vec3 vC;varying float vA;'+
+'void main(){vec4 p=uM*vec4(aP,1.0);gl_Position=p;float s=aS.x*uK/max(p.w,0.1);float ps=max(s,2.0);vA=aS.y*min(1.0,(s*s)/(ps*ps));'+
+'gl_PointSize=aS.y>0.001?min(ps,uMax):0.0;vC=aC;}';
+var PFS='precision mediump float;varying vec3 vC;varying float vA;'+
+'void main(){vec2 d=gl_PointCoord-0.5;float r2=dot(d,d)*4.0;if(r2>1.0)discard;'+
+'float core=exp(-r2*14.0);float halo=exp(-r2*4.0)*0.42*(1.0-r2);'+
+'vec3 c=vC*(core+halo)+vec3(core*core*0.5);gl_FragColor=vec4(c*vA,1.0);}';
+var BVS='attribute vec2 aQ;varying vec2 vU;void main(){vU=aQ*0.5+0.5;gl_Position=vec4(aQ,0.0,1.0);}';
+var BFS='precision mediump float;varying vec2 vU;uniform vec3 uA;uniform vec3 uB;uniform vec3 uG;uniform vec2 uGP;uniform float uAsp;uniform float uGl;uniform float uT;'+
+'void main(){vec3 c=mix(uB,uA,smoothstep(0.0,1.0,vU.y));'+
+'vec2 g=vU-uGP;g.x*=uAsp;c+=uG*uGl*exp(-dot(g,g)*6.0);'+
+'float y=vU.y-0.8-0.035*sin(vU.x*4.0+uT*0.25);float band=exp(-y*y*60.0);'+
+'c+=uG*0.16*band*(0.6+0.4*sin(vU.x*3.0-uT*0.18));'+
+'vec2 v=vU-0.5;c*=1.0-dot(v,v)*1.1;gl_FragColor=vec4(c,1.0);}';
+
+function mkShader(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function mkProg(vs,fs){var p=gl.createProgram();gl.attachShader(p,mkShader(gl.VERTEX_SHADER,vs));gl.attachShader(p,mkShader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+var PP=mkProg(PVS,PFS), BP=mkProg(BVS,BFS);
+var pL={aP:gl.getAttribLocation(PP,'aP'),aC:gl.getAttribLocation(PP,'aC'),aS:gl.getAttribLocation(PP,'aS'),uM:gl.getUniformLocation(PP,'uM'),uK:gl.getUniformLocation(PP,'uK'),uMax:gl.getUniformLocation(PP,'uMax')};
+var bL={aQ:gl.getAttribLocation(BP,'aQ')};
+['uA','uB','uG','uGP','uAsp','uGl','uT'].forEach(function(n){bL[n]=gl.getUniformLocation(BP,n)});
+var quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+var PSR=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)||[1,64];
+
+/* ---------------- 粒子数据 ---------------- */
+var low=/Android/i.test(navigator.userAgent)&&(navigator.hardwareConcurrency||4)<=4;
+var NT=low?4200:6200, NR=low?900:1300, NH=low?450:650, ND=NT+NR+NH;
+var NS=low?260:420, NB=650, NTOT=ND+NS+NB;
+var buf=new Float32Array(NTOT*8);
+var vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
+
+var GS=0.42, GY=-0.5, Y0=-1.6, TREE_H=3.3, TOP_Y=Y0+TREE_H+0.2;
+function treeR(h){return (1-h)*1.5+0.03}
+var G=new Float32Array(ND*3),GC=new Float32Array(ND*3),BD=new Float32Array(ND*3),TP=new Float32Array(ND*3),TC=new Float32Array(ND*3),RP=new Float32Array(ND*3),HP=new Float32Array(ND*3),RC=new Float32Array(ND*3);
+var DR=new Float32Array(ND),DA=new Float32Array(ND),DY=new Float32Array(ND),U=new Float32Array(ND),RU=new Float32Array(ND),RN=new Float32Array(ND),PH=new Float32Array(ND),TA=new Float32Array(ND),TS=new Float32Array(ND),RA=new Float32Array(ND),RS=new Float32Array(ND);
+var ROLE=new Uint8Array(ND),LID=new Uint8Array(ND),RING=new Uint8Array(ND),ORN=new Uint8Array(ND);
+
+function giftPt(i){
+  var x,y,z,c=TH.gift,r=R(),f,a,b,j=function(){return (R()-.5)*0.03};
+  if(r<0.6){
+    f=(R()*6)|0;a=(R()*2-1)*GS;b=(R()*2-1)*GS;
+    if(f===0){x=GS;y=a;z=b}else if(f===1){x=-GS;y=a;z=b}else if(f===2){x=a;y=GS;z=b}else if(f===3){x=a;y=-GS;z=b}else if(f===4){x=a;y=b;z=GS}else{x=a;y=b;z=-GS}
+    var sh=0.7+R()*0.4;c=[c[0]*sh,c[1]*sh,c[2]*sh];
+  }else if(r<0.82){
+    var w=(R()-.5)*0.14,s=R()*4,sd=s|0,ff=((s%1)*2-1)*GS,u,v;
+    if(sd===0){u=GS;v=ff}else if(sd===1){u=ff;v=GS}else if(sd===2){u=-GS;v=ff}else{u=ff;v=-GS}
+    u*=1.02;v*=1.02;
+    if(R()<.5){x=w;y=v;z=u}else{x=u;y=v;z=w}
+    c=TH.bow;
+  }else{
+    var side=R()<.5?-1:1,t=R()*TAU;
+    x=side*0.17*(1-Math.cos(t))+j();y=GS+0.03+0.035*(1-Math.cos(t))+0.075*Math.sin(t)+j();z=0.04*Math.sin(t)+j();
+    if(R()<0.15){x=j()*1.6;y=GS+0.04+j();z=j()*1.6}
+    c=TH.bow;
+  }
+  G[i*3]=x;G[i*3+1]=y+GY;G[i*3+2]=z;
+  GC[i*3]=c[0];GC[i*3+1]=c[1];GC[i*3+2]=c[2];
+  LID[i]=y>GS*0.6?1:0;
+}
+
+for(var i=0;i<ND;i++){
+  var i3=i*3;
+  RN[i]=R();PH[i]=R()*TAU;
+  giftPt(i);
+  // 爆散位置
+  var uu=R()*2-1,th=R()*TAU,ss=Math.sqrt(1-uu*uu),rad=1.1+Math.pow(R(),1/3)*2.5;
+  BD[i3]=Math.cos(th)*ss*rad;BD[i3+1]=uu*rad*0.75+GY+0.35;BD[i3+2]=Math.sin(th)*ss*rad;
+  // 光环
+  DR[i]=0.3+Math.pow(R(),0.8)*2.05;DA[i]=R()*TAU;DY[i]=(R()-.5)*0.07;
+  // 树
+  var h=1-Math.sqrt(1-R()*0.995),tiers=6,tp=(h*tiers)%1;
+  var Rr=treeR(h)*(0.6+0.4*(1-tp));
+  var shell=R()<0.74?0.82+R()*0.18:Math.sqrt(R());
+  var rr=Rr*shell,an=R()*TAU;
+  TP[i3]=Math.cos(an)*rr;TP[i3+1]=Y0+h*TREE_H-shell*0.2*(1-tp)*(1-h*0.6);TP[i3+2]=Math.sin(an)*rr;
+  U[i]=h;
+  var tc=mix3(TH.tree2,TH.tree,cl(h*0.8+R()*0.35)),br=0.72+R()*0.42;
+  tc=[tc[0]*br,tc[1]*br,tc[2]*br];
+  TA[i]=0.4+R()*0.3;TS[i]=0.035+R()*0.04;
+  ROLE[i]=i<NT?0:(i<NT+NR?1:2);
+  if(ROLE[i]===0){
+    var q=R();
+    if(q<0.14){RING[i]=1;tc=mix3(TH.tree2,TH.tree,R());tc=[tc[0]*.75,tc[1]*.75,tc[2]*.75];TA[i]=0.3;TS[i]=0.045}
+    else if(q<0.185&&shell>0.82){ORN[i]=1;tc=TH.orn[(R()*TH.orn.length)|0];TA[i]=0.95;TS[i]=0.11+R()*0.04}
+  }
+  TC[i3]=tc[0];TC[i3+1]=tc[1];TC[i3+2]=tc[2];
+  if(ROLE[i]===1){
+    var ru=1-Math.sqrt(1-R()),rh=ru*0.96,ra=ru*4.5*TAU,rrr=treeR(rh)*0.98+0.07;
+    RP[i3]=Math.cos(ra)*rrr+(R()-.5)*0.05;RP[i3+1]=Y0+rh*TREE_H+(R()-.5)*0.05;RP[i3+2]=Math.sin(ra)*rrr+(R()-.5)*0.05;
+    RU[i]=ru;
+    var rb=0.8+R()*0.3;RC[i3]=TH.rib[0]*rb;RC[i3+1]=TH.rib[1]*rb;RC[i3+2]=TH.rib[2]*rb;
+    RA[i]=0.7+R()*0.25;RS[i]=0.045+R()*0.025;
+  }else if(ROLE[i]===2){
+    var t2=R()*TAU,edge=R()<0.55,sc=edge?1:Math.sqrt(R()),k=0.0145;
+    var hx=16*Math.pow(Math.sin(t2),3),hy=13*Math.cos(t2)-5*Math.cos(2*t2)-2*Math.cos(3*t2)-Math.cos(4*t2);
+    HP[i3]=hx*k*sc;HP[i3+1]=hy*k*sc;HP[i3+2]=(R()-.5)*0.12*(1-sc*0.6);
+    var hc=edge?mix3(TH.heart,[1,1,1],0.25):TH.heart;
+    RC[i3]=hc[0];RC[i3+1]=hc[1];RC[i3+2]=hc[2];
+    RA[i]=edge?0.95:0.6;RS[i]=edge?0.055:0.05;
+  }
+}
+// 雪 & 星
+var SX=new Float32Array(NS),SZ=new Float32Array(NS),SV=new Float32Array(NS),SO=new Float32Array(NS),SP=new Float32Array(NS),SS=new Float32Array(NS),SA=new Float32Array(NS);
+for(i=0;i<NS;i++){SX[i]=(R()*2-1)*5.5;SZ[i]=-3.5+R()*7.5;SV[i]=0.22+R()*0.4;SO[i]=R()*20;SP[i]=R()*TAU;SS[i]=0.03+R()*0.045;SA[i]=0.3+R()*0.45}
+var BX=new Float32Array(NB*3),BV=new Float32Array(NB),BPh=new Float32Array(NB),BS=new Float32Array(NB),BA=new Float32Array(NB),BCo=new Float32Array(NB*3);
+for(i=0;i<NB;i++){BX[i*3]=(R()*2-1)*17;BX[i*3+1]=-7+R()*19;BX[i*3+2]=-10-R()*8;BV[i]=0.6+R()*2.4;BPh[i]=R()*TAU;BS[i]=0.05+Math.pow(R(),3)*0.12;BA[i]=0.25+R()*0.55;
+  var bc=R()<0.25?mix3([1,1,1],TH.tree,0.4):[0.85+R()*0.15,0.88+R()*0.12,1];BCo[i*3]=bc[0];BCo[i*3+1]=bc[1];BCo[i*3+2]=bc[2]}
+
+/* ---------------- 相机 ---------------- */
+var FOV=42*Math.PI/180, TANH=Math.tan(FOV/2);
+var M=new Float32Array(16), camEye=[0,0,10], camX=[1,0,0], camY=[0,1,0], camF=[0,0,-1], aspect=1;
+var DPR=Math.min(window.devicePixelRatio||1,2), Wc=1, Hc=1;
+function resize(){
+  Wc=window.innerWidth;Hc=window.innerHeight;
+  cv.width=Math.round(Wc*DPR);cv.height=Math.round(Hc*DPR);
+  gl.viewport(0,0,cv.width,cv.height);aspect=Wc/Hc;
+}
+window.addEventListener('resize',resize);resize();
+function norm(v){var l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function updateCam(elev){
+  var dist=Math.max(8.4,1.95/(TANH*aspect));
+  var target=[0,-0.5,0];
+  camEye=[0,0.55+elev*1.6,dist];
+  var z=norm([camEye[0]-target[0],camEye[1]-target[1],camEye[2]-target[2]]);
+  var x=norm(cross([0,1,0],z)),y=cross(z,x);
+  camX=x;camY=y;camF=[-z[0],-z[1],-z[2]];
+  var V=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,camEye),-dot(y,camEye),-dot(z,camEye),1];
+  var f=1/TANH,n=0.1,fa=100;
+  var P=[f/aspect,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
+  for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=P[k*4+r]*V[c*4+k];M[c*4+r]=s}
+}
+function project(x,y,z){
+  var cx=M[0]*x+M[4]*y+M[8]*z+M[12],cy=M[1]*x+M[5]*y+M[9]*z+M[13],cw=M[3]*x+M[7]*y+M[11]*z+M[15];
+  return [cx/cw*0.5+0.5,cy/cw*0.5+0.5];
+}
+
+/* ---------------- 音频（WebAudio 实时合成，无需外部文件） ---------------- */
+var AC=null,master=null,musicBus=null,noiseBuf=null,musicOn=true,playing=false,melT=0,melI=0,beatT=0,beatI=0;
+var BEAT=0.3;
+var MEL=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
+[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
+[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
+[77,1],[77,1],[77,1],[77,1],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4],[0,4]];
+var CHS=['C','C','C','C','F','C','D7','G','C','C','C','C','F','C','G','C'];
+var CH={C:{r:48,n:[60,64,67]},F:{r:41,n:[60,65,69]},G:{r:43,n:[59,62,67]},D7:{r:50,n:[60,62,66]}};
+function mf(m){return 440*Math.pow(2,(m-69)/12)}
+function impulse(sec,decay){var len=Math.floor(AC.sampleRate*sec),b=AC.createBuffer(2,len,AC.sampleRate);for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,decay)}return b}
+function initAudio(){
+  var C=window.AudioContext||window.webkitAudioContext;
+  if(AC){if(AC.state==='suspended')AC.resume();return}
+  if(!C)return;
+  try{
+    AC=new C();
+    master=AC.createGain();master.gain.value=0.75;
+    var comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+    var conv=AC.createConvolver();conv.buffer=impulse(2.6,2.4);var wet=AC.createGain();wet.gain.value=0.3;master.connect(conv);conv.connect(wet);wet.connect(comp);
+    musicBus=AC.createGain();musicBus.gain.value=musicOn?1:0;musicBus.connect(master);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var nd=noiseBuf.getChannelData(0);for(var k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
+    var sb=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=sb;src.connect(AC.destination);src.start(0);
+    if(AC.state==='suspended')AC.resume();
+    AC.onstatechange=autoMusic;
+    setInterval(sched,60);
+  }catch(e){AC=null}
+}
+// 浏览器禁止无交互自动播放：能播就立刻播，不能播就在用户第一次触碰时开始
+function autoMusic(){
+  if(AC&&AC.state==='running'&&!playing&&musicOn){
+    var T=performance.now()/1000-openT;
+    startMusic(Math.max(0.15,2-T),T<1);
+  }
+}
+function ensureAudio(){initAudio();autoMusic()}
+function bell(m,t,dur,vol,dest){
+  var f=mf(m),g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  g.connect(dest||musicBus);
+  var parts=[[1,1],[2.005,0.3],[3.01,0.1],[4.2,0.04]];
+  for(var p=0;p<parts.length;p++){var o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.value=f*parts[p][0];og.gain.value=parts[p][1];o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+0.05)}
+}
+function bass(m,t){var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=mf(m);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.2,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+0.55)}
+function jingle(t,v){var s=AC.createBufferSource();s.buffer=noiseBuf;var f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=7000;var g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);s.connect(f);f.connect(g);g.connect(musicBus);s.start(t,Math.random()*0.8);s.stop(t+0.1)}
+function sched(){
+  if(!AC||!playing||AC.state!=='running')return;
+  var now=AC.currentTime;
+  if(melT<now-0.15){var sh=now+0.1-melT;melT+=sh;beatT+=sh}
+  while(melT<now+0.3){var n=MEL[melI];if(n[0])bell(n[0],melT,Math.max(0.7,n[1]*BEAT*2.4),0.15);melT+=n[1]*BEAT;melI=(melI+1)%MEL.length}
+  while(beatT<now+0.3){
+    var bar=Math.floor(beatI/4)%17,bb=beatI%4;
+    if(bar<16){var ch=CH[CHS[bar]];if(bb===0)bass(ch.r,beatT);else if(bb===2)bass(ch.r+7,beatT);else for(var q=0;q<3;q++)bell(ch.n[q],beatT,0.5,0.03)}
+    jingle(beatT,0.03);jingle(beatT+BEAT/2,0.014);
+    beatT+=BEAT;beatI++;
+  }
+}
+function startMusic(delay,chime){
+  if(!AC)return;
+  playing=true;melI=0;beatI=0;melT=beatT=AC.currentTime+delay;
+  if(!chime)return;
+  var t=AC.currentTime+0.05,GL=[84,88,91,96,100,103,108];
+  for(var k=0;k<GL.length;k++)bell(GL[k],t+k*0.07,1.6,0.08,musicBus);
+}
+function sfxPop(vol){
+  if(!AC)return;
+  var t=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuf;
+  var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(200,t+0.45);
+  var g=AC.createGain();g.gain.setValueAtTime(vol*0.6,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.55);
+  var P=[84,86,88,91,93,96,98,100];
+  for(var k=0;k<3;k++)bell(P[(Math.random()*P.length)|0],t+0.04+k*0.08+Math.random()*0.04,1.3,vol*0.13,master);
+}
+document.addEventListener('visibilitychange',function(){if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
+
+/* ---------------- 交互 ---------------- */
+var opened=true,openT=performance.now()/1000+1.0,popped=false,rot=0,rotV=0.45,elev=0,down=null,vel=0,lastTouch=0;
+function isUI(el){while(el){if(el.classList&&el.classList.contains('ui'))return true;el=el.parentNode}return false}
+function pDown(x,y,e){if(isUI(e.target))return;var n=performance.now();down={x:x,y:y,lx:x,ly:y,t:n,lt:n,moved:false};vel=0}
+function pMove(x,y){
+  if(!down)return;var n=performance.now(),dx=x-down.lx,dy=y-down.ly;
+  if(Math.abs(x-down.x)+Math.abs(y-down.y)>10)down.moved=true;
+  rot+=dx*0.008;elev=Math.max(-0.5,Math.min(1.6,elev-dy*0.005));
+  vel=dx*0.008/Math.max(0.008,(n-down.lt)/1000);down.lx=x;down.ly=y;down.lt=n;
+}
+function pUp(x,y){
+  if(!down)return;var d=down;down=null;
+  if(!d.moved&&performance.now()-d.t<500)ensureAudio();
+  else rotV=Math.max(-5,Math.min(5,vel));
+}
+function replay(){
+  initAudio();openT=performance.now()/1000;popped=false;
+  $('#card').classList.remove('show');$('#hint').classList.remove('show');
+  msgN=-1;$('#msgT').textContent='';
+  if(AC&&AC.state==='running'&&musicOn)startMusic(2.0,true);
+}
+document.addEventListener('touchend',function(e){if(!isUI(e.target))ensureAudio()},{passive:true});
+document.addEventListener('click',function(e){if(!isUI(e.target))ensureAudio()});
+document.addEventListener('WeixinJSBridgeReady',ensureAudio,false);
+document.addEventListener('touchstart',function(e){lastTouch=Date.now();var t=e.touches[0];pDown(t.clientX,t.clientY,e)},{passive:true});
+document.addEventListener('touchmove',function(e){if(!isUI(e.target))e.preventDefault();var t=e.touches[0];pMove(t.clientX,t.clientY)},{passive:false});
+document.addEventListener('touchend',function(e){lastTouch=Date.now();var t=e.changedTouches[0];pUp(t.clientX,t.clientY)},{passive:true});
+document.addEventListener('touchcancel',function(){down=null});
+document.addEventListener('mousedown',function(e){if(Date.now()-lastTouch<800)return;pDown(e.clientX,e.clientY,e)});
+document.addEventListener('mousemove',function(e){if(Date.now()-lastTouch<800)return;pMove(e.clientX,e.clientY)});
+document.addEventListener('mouseup',function(e){if(Date.now()-lastTouch<800)return;pUp(e.clientX,e.clientY)});
+
+var bMusic=$('#bMusic');
+bMusic.addEventListener('click',function(e){
+  e.stopPropagation();
+  // 音频还没被浏览器放行时，这一下视为“开启音乐”
+  if(!AC||AC.state!=='running'){musicOn=true;bMusic.className='on';ensureAudio();return}
+  musicOn=!musicOn;
+  bMusic.className=musicOn?'on':'off';
+  musicBus.gain.setTargetAtTime(musicOn?1:0,AC.currentTime,0.08);
+  if(musicOn&&!playing)startMusic(0.2,false);
+});
+$('#bReplay').addEventListener('click',replay);
+
+/* ---------------- 主循环 ---------------- */
+var lastT=performance.now()/1000,frames=0,slowAcc=0,msgN=-1,msgT=$('#msgT');
+function frame(ms){
+  if(window.__glState<0)return;
+  requestAnimationFrame(frame);
+  var t=ms/1000,dt=Math.min(0.05,Math.max(0,t-lastT));lastT=t;
+  // 自适应性能：前 3 秒平均帧时间过长就降分辨率
+  if(frames<180){frames++;slowAcc+=dt;if(frames===180&&slowAcc/180>0.03&&DPR>1){DPR=1;resize()}}
+  var T=opened?t-openT:-1;
+  if(!down){var auto=T<0?0.45:(T<4?0.7:0.26);rotV+=(auto-rotV)*Math.min(1,dt*1.1);rot+=rotV*dt;elev+=(0-elev)*Math.min(1,dt*0.5)}
+  updateCam(elev);
+  var cr=Math.cos(rot),sr=Math.sin(rot);
+  var breathe=1+0.025*Math.sin(t*2.4);
+  var pulse=1+0.1*Math.pow(Math.max(0,Math.sin(t*3.1)),16)+0.06*Math.pow(Math.max(0,Math.sin(t*3.1-0.55)),16);
+  var trace=(T-7.0)/2.6,idle=cl((T-6.5)/2);
+  var o=0,i,i3;
+  for(i=0;i<ND;i++){
+    i3=i*3;
+    var x=G[i3]*breathe,y=(G[i3+1]-GY)*breathe+GY,z=G[i3+2]*breathe;
+    var r=GC[i3],g=GC[i3+1],b=GC[i3+2],a=0.36,s=0.04,hk=0,k;
+    if(T<0){a*=0.65+0.35*Math.sin(t*3+PH[i])}
+    else{
+      if(T<0.75){k=T/0.75;x+=Math.sin(t*53+i)*0.014*k;z+=Math.cos(t*47+i)*0.014*k;a*=1+k*1.6}
+      if(LID[i]&&T>0.3){k=eOut((T-0.3)/0.5);y+=k*0.5;x+=k*0.12}
+      var k1=eOut((T-0.65-RN[i]*0.25)/1.3);
+      if(k1>0){
+        var dr=1+Math.max(0,T-0.65)*0.05;
+        x+=(BD[i3]*dr-x)*k1;y+=(BD[i3+1]-y)*k1;z+=(BD[i3+2]*dr-z)*k1;
+        r+=(TC[i3]*1.1-r)*k1;g+=(TC[i3+1]*1.1-g)*k1;b+=(TC[i3+2]*1.1-b)*k1;a+=(0.7-a)*k1;s+=(0.045-s)*k1;
+      }
+      var k2=ease((T-2.0-RN[i]*0.7)/1.5);
+      if(k2>0){
+        var an=DA[i]+T*(1.15-DR[i]*0.26),dx=Math.cos(an)*DR[i],dz=Math.sin(an)*DR[i],dy=Y0-0.25+DY[i]+Math.sin(an*3+t)*0.02;
+        x+=(dx-x)*k2;y+=(dy-y)*k2;z+=(dz-z)*k2;a+=(0.5-a)*k2;
+        if(RING[i]){r+=(TC[i3]-r)*k2;g+=(TC[i3+1]-g)*k2;b+=(TC[i3+2]-b)*k2;a+=(TA[i]-a)*k2;s+=(TS[i]-s)*k2;a*=0.75+0.25*Math.sin(t*2+PH[i])}
+      }
+      var k3=RING[i]?0:ease((T-4.0-U[i]*1.3-RN[i]*0.3)/1.6);
+      if(k3>0){
+        var sw=(1-k3)*2.6,cs=Math.cos(sw),sn=Math.sin(sw);
+        var tx=TP[i3]*cs-TP[i3+2]*sn,tz=TP[i3]*sn+TP[i3+2]*cs,ty=TP[i3+1]+Math.sin(t*1.3+PH[i])*0.012;
+        x+=(tx-x)*k3;y+=(ty-y)*k3;z+=(tz-z)*k3;
+        r+=(TC[i3]-r)*k3;g+=(TC[i3+1]-g)*k3;b+=(TC[i3+2]-b)*k3;a+=(TA[i]-a)*k3;s+=(TS[i]-s)*k3;
+        if(idle>0){
+          var w=((t*0.3-U[i])%1+1)%1;w=Math.min(w,1-w);
+          var boost=Math.exp(-w*w*260)*0.9;
+          if(ORN[i]){var tw=0.5+0.5*Math.sin(t*2.6+PH[i]);a*=1-idle+idle*(0.35+0.75*tw);s*=1+idle*0.35*tw}
+          else a*=1-idle+idle*(0.85+0.15*Math.sin(t*2.2+PH[i]));
+          a+=boost*idle*0.6;s*=1+boost*idle*0.3;
+        }
+      }
+      if(ROLE[i]===1&&trace>0){
+        var d=trace-RU[i];
+        if(d>0){
+          k=eOut(d*5);
+          x+=(RP[i3]-x)*k;y+=(RP[i3+1]-y)*k;z+=(RP[i3+2]-z)*k;
+          r+=(RC[i3]-r)*k;g+=(RC[i3+1]-g)*k;b+=(RC[i3+2]-b)*k;a+=(RA[i]-a)*k;s+=(RS[i]-s)*k;
+          var fl=Math.exp(-d*d*140);a+=fl*1.3;s+=fl*0.07;
+          if(trace>1.15){var w2=((RU[i]*3-t*0.42)%1+1)%1;w2=Math.min(w2,1-w2);a+=Math.exp(-w2*w2*300)*0.9;a*=0.85+0.15*Math.sin(t*4+PH[i])}
+        }
+      }
+      if(ROLE[i]===2)hk=ease((T-9.4-RN[i]*0.7)/1.3);
+    }
+    var wx=x*cr+z*sr,wz=-x*sr+z*cr,wy=y;
+    if(hk>0){
+      var px=HP[i3]*pulse,py=TOP_Y+HP[i3+1]*pulse,pz=HP[i3+2],arc=Math.sin(hk*Math.PI);
+      wx+=(px-wx)*hk+(px>=0?1:-1)*arc*0.35;wy+=(py-wy)*hk+arc*0.45;wz+=(pz-wz)*hk;
+      r+=(RC[i3]-r)*hk;g+=(RC[i3+1]-g)*hk;b+=(RC[i3+2]-b)*hk;a+=(RA[i]-a)*hk;s+=(RS[i]-s)*hk;
+      if(hk>=1)a*=0.8+0.2*Math.sin(t*5+PH[i])+(pulse-1)*3;
+    }
+    buf[o]=wx;buf[o+1]=wy;buf[o+2]=wz;buf[o+3]=r;buf[o+4]=g;buf[o+5]=b;buf[o+6]=s;buf[o+7]=a;o+=8;
+  }
+  // 雪
+  for(i=0;i<NS;i++){
+    var sy=5.6-((t*SV[i]+SO[i])%11.2);
+    buf[o]=SX[i]+Math.sin(t*0.6+SP[i])*0.3;buf[o+1]=sy;buf[o+2]=SZ[i];
+    buf[o+3]=0.85;buf[o+4]=0.9;buf[o+5]=1;buf[o+6]=SS[i];buf[o+7]=SA[i]*cl((sy+5.4)/1.5)*cl((5.6-sy)/1);o+=8;
+  }
+  // 星
+  for(i=0;i<NB;i++){
+    i3=i*3;buf[o]=BX[i3];buf[o+1]=BX[i3+1];buf[o+2]=BX[i3+2];buf[o+3]=BCo[i3];buf[o+4]=BCo[i3+1];buf[o+5]=BCo[i3+2];
+    buf[o+6]=BS[i];buf[o+7]=BA[i]*(0.55+0.45*Math.sin(t*BV[i]+BPh[i]));o+=8;
+  }
+  // UI 节奏
+  if(!popped&&T>0.55){popped=true;if(AC&&AC.state==='running')sfxPop(0.7)}
+  if(T>10.8){
+    var card=$('#card');if(!card.classList.contains('show'))card.classList.add('show');
+    var n=Math.max(0,Math.min(MSG.length,Math.floor((T-12)*13)));
+    if(n!==msgN){msgN=n;msgT.textContent=MSG.slice(0,n)}
+    if(T>12+MSG.length/13+1)$('#hint').classList.add('show');
+  }
+
+  // 绘制背景
+  gl.disable(gl.BLEND);
+  gl.useProgram(BP);
+  gl.bindBuffer(gl.ARRAY_BUFFER,quad);
+  gl.enableVertexAttribArray(bL.aQ);gl.vertexAttribPointer(bL.aQ,2,gl.FLOAT,false,0,0);
+  var gk=T<0?0:ease((T-2)/3),gp=project(0,GY+(Y0+0.9-GY)*gk,0);
+  gl.uniform3fv(bL.uA,TH.bg1);gl.uniform3fv(bL.uB,TH.bg2);gl.uniform3fv(bL.uG,TH.glow);
+  gl.uniform2f(bL.uGP,gp[0],gp[1]);gl.uniform1f(bL.uAsp,aspect);gl.uniform1f(bL.uT,t);
+  gl.uniform1f(bL.uGl,(T<0?0.45+0.12*Math.sin(t*2.4):0.45+0.55*gk)*(1+0.08*Math.sin(t*1.7)));
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.disableVertexAttribArray(bL.aQ);
+  // 绘制粒子
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  gl.useProgram(PP);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf);
+  gl.enableVertexAttribArray(pL.aP);gl.vertexAttribPointer(pL.aP,3,gl.FLOAT,false,32,0);
+  gl.enableVertexAttribArray(pL.aC);gl.vertexAttribPointer(pL.aC,3,gl.FLOAT,false,32,12);
+  gl.enableVertexAttribArray(pL.aS);gl.vertexAttribPointer(pL.aS,2,gl.FLOAT,false,32,24);
+  gl.uniformMatrix4fv(pL.uM,false,M);
+  gl.uniform1f(pL.uK,cv.height/(2*TANH));
+  gl.uniform1f(pL.uMax,Math.min(PSR[1],120*DPR));
+  gl.drawArrays(gl.POINTS,0,NTOT);
+  // 前几帧抽查一个像素，确认真的画出来了（有些内置浏览器会“假支持”WebGL）
+  if(frames===3&&!window.__glState){
+    var px=new Uint8Array(4);
+    try{gl.readPixels(cv.width>>1,cv.height>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}catch(e){}
+    if(px[0]+px[1]+px[2]<4)glFail();else{glOk();msgN=-1;msgT.textContent=''}
+  }
+}
+requestAnimationFrame(frame);
+
+// 调试/截图用：?t=秒 可直接跳到某个时间点
+var jump=parseFloat(Q.get('t'));
+if(jump>=0)openT=performance.now()/1000-jump;
+ensureAudio();
+if(window.WeixinJSBridge)ensureAudio();
+})();
+</script>
+</body>
+</html>
